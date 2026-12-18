@@ -15,6 +15,7 @@ namespace CommonUtilities
 		~StreamReader();
 
 		size_t Read(void* outData, size_t aSize) override;
+		size_t Ignore(size_t aSize) override;
 		bool Readable() const override { return not myStream.eof(); }
 
 	private:
@@ -62,7 +63,16 @@ namespace CommonUtilities
 		}
 
 		//ReportRead(readCount);
+		AddCount(readCount);
 
+		return readCount;
+	}
+
+	inline size_t StreamReader::Ignore(size_t aSize)
+	{
+		myStream.ignore(aSize);
+		size_t readCount = myStream.gcount();
+		AddCount(readCount);
 		return readCount;
 	}
 
@@ -87,6 +97,7 @@ namespace CommonUtilities
 		//}
 
 		size_t count = myStream.rdbuf()->sputn(reinterpret_cast<const char*>(aData), aSize);
+		AddCount(count);
 
 		//ReportWrite(count);
 

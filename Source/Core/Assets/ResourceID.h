@@ -21,6 +21,11 @@ namespace assets
 			myString(aID)
 		{
 		}
+		constexpr ResourceID(const std::string& aID) noexcept :
+			myHash(aID),
+			myString(aID)
+		{
+		}
 		constexpr ResourceID(const ResourceID& aResourceID) noexcept :
 			myHash(aResourceID.myHash),
 			myString(aResourceID.myString)
@@ -43,7 +48,8 @@ namespace assets
 		{
 			myHash = std::move(aResourceID.myHash);
 			myString = std::move(aResourceID.myString);
-			aResourceID = {};
+			aResourceID.myHash.Hash = 0;
+			aResourceID.myString.clear();
 			return *this;
 		}
 

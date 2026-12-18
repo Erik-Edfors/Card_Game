@@ -3,7 +3,7 @@
 
 #include "GraphicsEngine.h"
 
-#include <Core/Assets/ShaderRegistry.h>
+#include <Core/Assets/AssetManager.h>
 
 #include <Core/RenderHardwareInterface/Device.h>
 #include <Core/RenderHardwareInterface/Window.h>
@@ -159,8 +159,7 @@ void Sprite::Clean(graphics::Device* aDevice) const
 
 
 
-SpriteRenderLayer::SpriteRenderLayer(assets::ShaderRegistry* aShaderRegistry) :
-	myShaderRegistry(aShaderRegistry),
+SpriteRenderLayer::SpriteRenderLayer() :
 	myHoveredID(0u)
 {
 }
@@ -216,10 +215,12 @@ void SpriteRenderLayer::Draw(const Sprite& aSprite)
 
 void SpriteRenderLayer::OnInit()
 {
-	const assets::ShaderAsset* shader = myShaderRegistry->Get("core:sprite_vs");
+	assets::Registry<assets::ResourceID, ShaderAsset>& registry = assets::AssetManager::GetRegistry<ShaderAsset>();
+
+	const ShaderAsset* shader = registry.Get("core:sprite_vs");
 	graphics::result::Code result = GetDevice()->CreateShader(&myVertexShader, "Sprite VertexShader", shader->ByteCode.get(), shader->ByteCodeSize);
 
-	shader = myShaderRegistry->Get("core:sprite_ps");
+	shader = registry.Get("core:sprite_ps");
 	result = GetDevice()->CreateShader(&myPixelShader, "Sprite PixelShader", shader->ByteCode.get(), shader->ByteCodeSize);
 
 	{

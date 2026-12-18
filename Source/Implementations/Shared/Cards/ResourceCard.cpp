@@ -47,7 +47,7 @@ namespace shared
 		{
 			cardgame::Game::EventTurnBegin data = std::any_cast<cardgame::Game::EventTurnBegin>(aData);
 
-			if (data.Owner == GetOwner() && IsInPlay() && RepeatLock("TURN_BEGIN"))
+			if (data.Player == GetOwner() && IsInPlay() && RepeatLock("TURN_BEGIN"))
 			{
 				cardgame::AddPlayerResourcesCommand command = {
 					.Source = GetID(),

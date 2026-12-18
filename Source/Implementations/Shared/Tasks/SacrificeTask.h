@@ -41,7 +41,7 @@ namespace shared
 		virtual cardgame::TASK_TYPE GetType() const override;
 		virtual const char* GetDescriptor() const override;
 		virtual bool IsFinished() const override;
-		virtual cardgame::CardID GetAuthority() const override;
+		virtual cardgame::PlayerID GetAuthority() const override;
 
 		virtual unsigned int GetMinTargets() const override;
 		virtual unsigned int GetMaxTargets() const override;

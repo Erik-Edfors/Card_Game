@@ -13,6 +13,8 @@ namespace cardgame
 	class Task
 	{
 	public:
+		virtual ~Task() = default;
+
 		virtual TASK_TYPE GetType() const = 0;
 		virtual const char* GetDescriptor() const = 0;
 		virtual bool IsFinished() const = 0;

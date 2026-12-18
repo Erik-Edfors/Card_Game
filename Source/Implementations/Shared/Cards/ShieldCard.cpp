@@ -40,7 +40,7 @@ namespace shared
 			{
 				cardgame::Game::EventPlayerDamaged data = std::any_cast<cardgame::Game::EventPlayerDamaged>(aData);
 
-				if (data.Target == GetOwner())
+				if (data.Player == GetOwner())
 				{
 					if (RepeatLock("HEAL_OWNER"))
 					{

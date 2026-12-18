@@ -1,5 +1,6 @@
 #pragma once
 #include "RenderLayer.h"
+#include "../Assets/ShaderAsset.h"
 
 #include <Core/CommonUtilities/Math/AABB2D.hpp>
 #include <Core/CommonUtilities/Math/Matrix4x4.hpp>
@@ -7,6 +8,8 @@
 #include <Core/RenderHardwareInterface/PImpl.hpp>
 #include <Core/RenderHardwareInterface/Objects/ShaderResource.h>
 #include <Core/RenderHardwareInterface/Objects/Buffers/ConstantBuffer.h>
+
+#include <Core/Assets/Registry.hpp>
 
 #include <unordered_set>
 
@@ -80,7 +83,7 @@ private:
 class SpriteRenderLayer : public RenderLayer
 {
 public:
-	SpriteRenderLayer(assets::ShaderRegistry* aShaderRegistry);
+	SpriteRenderLayer();
 	~SpriteRenderLayer();
 
 	void SetView(const CommonUtilities::Matrix4x4f& aView) noexcept;
@@ -105,7 +108,7 @@ protected:
 	virtual void OnPostRender() override;
 
 private:
-	assets::ShaderRegistry* myShaderRegistry;
+	//assets::Registry<ShaderAsset>* myShaderRegistry;
 
 	CommonUtilities::Matrix4x4f myView;
 	CommonUtilities::Matrix4x4f myProjection;

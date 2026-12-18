@@ -27,6 +27,8 @@ namespace CommonUtilities
 		//virtual bool Writable() const { return myCount < GetConstraints().MaxSize; };
 
 	protected:
+		void SetCount(size_t aCount) noexcept { myCount = aCount; };
+		void AddCount(size_t aCount) noexcept { myCount += aCount; };
 		//void ReportWrite(size_t aAmount)
 		//{
 		//	myCount += aAmount;

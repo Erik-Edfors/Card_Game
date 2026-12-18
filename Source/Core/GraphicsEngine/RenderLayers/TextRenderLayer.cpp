@@ -4,7 +4,7 @@
 #include <Core/CommonUtilities/Math/Vector2.hpp>
 #include <Core/CommonUtilities/StringHelper.h>
 
-#include <Core/Assets/ShaderRegistry.h>
+#include <Core/Assets/AssetManager.h>
 
 #include <Core/RenderHardwareInterface/Device.h>
 #include <Core/RenderHardwareInterface/Objects/DeferredDeviceContext.h>
@@ -142,7 +142,7 @@ float Text::GetAdvancePadding() const noexcept
 	return myAdvancePadding;
 }
 
-void Text::SetFont(const assets::FontFile* aFont) noexcept
+void Text::SetFont(const FontAsset* aFont) noexcept
 {
 	if (myAtlasIsDirty && myVerticesIsDirty || myFont != aFont)
 	{
@@ -152,7 +152,7 @@ void Text::SetFont(const assets::FontFile* aFont) noexcept
 	}
 }
 
-const assets::FontFile* Text::GetFont() const noexcept
+const FontAsset* Text::GetFont() const noexcept
 {
 	return myFont;
 }
@@ -266,7 +266,7 @@ void Text::Clean(graphics::Device* aDevice) const
 
 		if (myFont != nullptr)
 		{
-			const assets::FontFile::Atlas& atlas = myFont->MTSDFAtlas;
+			const FontAsset::Atlas& atlas = myFont->MTSDFAtlas;
 
 			graphics::PImpl<graphics::Texture2D> atlasTexture;
 			{
@@ -349,7 +349,7 @@ void Text::Clean(graphics::Device* aDevice) const
 					{
 						const GlyphVertex& firstVertex = wordVertices.front();
 						const wchar_t firstCharacter = wordCharacters.front();
-						const assets::FontFile::Glyph& firstGlyph = myFont->Glyphs.at(firstCharacter);
+						const FontAsset::Glyph& firstGlyph = myFont->Glyphs.at(firstCharacter);
 
 						const float wordOrigin = firstVertex.Bounds[0] - myFontSize * firstGlyph.PlaneBounds.Left;
 						const float wordAdvance = currentCursor.x - wordOrigin;
@@ -395,7 +395,7 @@ void Text::Clean(graphics::Device* aDevice) const
 
 				if (it != myFont->Glyphs.end())
 				{
-					const assets::FontFile::Glyph& glyph = it->second;
+					const FontAsset::Glyph& glyph = it->second;
 
 					if (not glyph.WhiteSpace)
 					{
@@ -477,8 +477,7 @@ void Text::AlignVertices(float aLeft, float aRight, float aAlignment, GlyphVerte
 	}
 }
 
-TextRenderLayer::TextRenderLayer(assets::ShaderRegistry* aShaderRegistry) :
-	myShaderRegistry(aShaderRegistry)
+TextRenderLayer::TextRenderLayer()
 {
 }
 
@@ -626,8 +625,10 @@ void TextRenderLayer::Draw(const Text& aText)
 
 void TextRenderLayer::OnInit()
 {
-	const assets::ShaderAsset* sh;
-	sh = myShaderRegistry->Get("core:text_vs");
+	assets::Registry<assets::ResourceID, ShaderAsset>& registry = assets::AssetManager::GetRegistry<ShaderAsset>();
+
+	const ShaderAsset* sh;
+	sh = registry.Get("core:text_vs");
 
 	{
 		graphics::InputLayoutDesc desc = {
@@ -666,12 +667,12 @@ void TextRenderLayer::OnInit()
 	{
 		sh->Shader->As(&myVertexShader);
 	}
-	sh = myShaderRegistry->Get("core:text_gs");
+	sh = registry.Get("core:text_gs");
 	if (sh != nullptr)
 	{
 		sh->Shader->As(&myGeometryShader);
 	}
-	sh = myShaderRegistry->Get("core:text_ps");
+	sh = registry.Get("core:text_ps");
 	if (sh != nullptr)
 	{
 		sh->Shader->As(&myPixelShader);

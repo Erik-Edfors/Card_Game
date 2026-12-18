@@ -19,9 +19,6 @@
 
 #include <Core/GraphicsEngine/GraphicsEngine.h>
 
-#include <Core/Assets/TextureRegistry.h>
-#include <Core/Assets/FontRegistry.h>
-
 #include <Core/imgui/imgui.h>
 #include <Core/imgui/misc/cpp/imgui_stdlib.h>
 

@@ -1,15 +1,33 @@
 #include "Engine.pch.h"
 #include "Engine.h"
 #include "Scene.h"
+//#include "RegistryManager.h"
 #include "Console.h"
 #include "CommandParser.h"
 
+#include "Resources/FileProcessors.h"
+
 #include <Core/RenderHardwareInterface/Graphics.h>
 #include <Core/RenderHardwareInterface/DX11/Window_DX11Impl.h>
+#include <Core/RenderHardwareInterface/Objects/Texture2D.h>
+#include <Core/RenderHardwareInterface/Objects/ShaderResource.h>
+#include <Core/RenderHardwareInterface/Objects/Shaders/Shader.h>
+#include <Core/RenderHardwareInterface/Objects/Shaders/VertexShader.h>
+#include <Core/RenderHardwareInterface/Objects/Shaders/HullShader.h>
+#include <Core/RenderHardwareInterface/Objects/Shaders/DomainShader.h>
+#include <Core/RenderHardwareInterface/Objects/Shaders/GeometryShader.h>
+#include <Core/RenderHardwareInterface/Objects/Shaders/PixelShader.h>
+#include <Core/RenderHardwareInterface/Objects/Shaders/ComputeShader.h>
+
 #include <Core/GraphicsEngine/GraphicsEngine.h>
+
+#include <Core/ScriptGraph/Context.h>
+
+#include <Implementations/ScriptGraphNodes/Nodes.h>
 
 #include <Core/CommonUtilities/InputManager.h>
 #include <Core/CommonUtilities/TimeManager.h>
+
 #include <Core/Assets/AssetManager.h>
 
 #define FILE_CATEGORY "Engine.cpp"
@@ -41,9 +59,12 @@ Engine::~Engine()
 bool Engine::Initialize(HWND aWindow, const wchar_t* aAssetPath)
 {
 #define LOG_CATEGORY CLASS_CATEGORY"::Initialize"
+
 	std::unique_ptr<Console> console = std::make_unique<Console>();
 	std::unique_ptr<CommandParser> commandParser = std::make_unique<CommandParser>();
 	std::unique_ptr<GraphicsEngine> graphicsEngine = std::make_unique<GraphicsEngine>();
+	//std::unique_ptr<RegistryManager> registryManager = std::make_unique<RegistryManager>();
+	std::unique_ptr<scriptgraph::Context> scriptGraphContext = std::make_unique<scriptgraph::Context>();
 	std::unique_ptr<CommonUtilities::InputManager> inputManager = std::make_unique<CommonUtilities::InputManager>();
 	std::unique_ptr<CommonUtilities::TimeManager> timeManager = std::make_unique<CommonUtilities::TimeManager>();
 
@@ -80,11 +101,79 @@ bool Engine::Initialize(HWND aWindow, const wchar_t* aAssetPath)
 		return false;
 	}
 
+	nodes::RegisterTypes(scriptGraphContext.get());
+
 	myConsole = std::move(console);
 	myCommandParser = std::move(commandParser);
 	myGraphicsEngine = std::move(graphicsEngine);
+	//myRegistryManager = std::move(registryManager);
 	myInputManager = std::move(inputManager);
 	myTimeManager = std::move(timeManager);
+	myScriptGraphContext = std::move(scriptGraphContext);
+
+	assets::IterateAssets("core", assets::AssetManager::GetAssetsPath() / "core/text", this, &ProcessTextFile);
+	assets::IterateAssets("core", assets::AssetManager::GetAssetsPath() / "core/texture", this, &ProcessTextureFile);
+	assets::IterateAssets("core", assets::AssetManager::GetAssetsPath() / "core/shader", this, &ProcessShaderFile);
+	assets::IterateAssets("core", assets::AssetManager::GetAssetsPath() / "core/font", this, &ProcessFontFile);
+	assets::IterateAssets("core", assets::AssetManager::GetAssetsPath() / "core/script", this, &ProcessScriptFile);
+	assets::IterateAssets("core", assets::AssetManager::GetAssetsPath() / "core/script_graph", this, &ProcessScriptGraphFile);
+
+	//lua_State* luaState = luaL_newstate();
+
+	//luaopen_resources(luaState);
+	//cardgame::luaopen_cardgame(luaState, nullptr);
+
+	//luaL_dostring(luaState, "x = 42");
+	//luaL_dostring(luaState, "y = 52");
+	//lua_getglobal(luaState, "x");	// Pushes to lua stack
+	//lua_getglobal(luaState, "y");	// Pushes to lua stack
+	//if (lua_isnumber(luaState, -1))
+	//{
+	//	lua_Number x = lua_tonumber(luaState, -1);
+	//	LOG_INFO(LOG_CATEGORY, "Lua has global x = %.0f.", static_cast<double>(x));
+	//}
+
+	////luaL_dostring(luaState, R"(
+	////	function sqr(value)
+	////		return value * value
+	////	end
+	////	)"
+	////);
+
+	//const ScriptResource* initScript = assets::AssetManager::GetRegistry<ScriptResource>().Get("core:init");
+	//int luaRes = luaL_dostring(luaState, initScript->String.c_str());
+
+	//if (luaRes != 0)
+	//{
+	//	if (lua_isstring(luaState, -1))
+	//	{
+	//		std::string error = lua_tostring(luaState, -1);
+	//		LOG_ERROR(LOG_CATEGORY, "Error in script %s! %s", "core:init", error);
+	//	}
+	//}
+
+	//lua_getglobal(luaState, "sqr");
+	//if (lua_isfunction(luaState, -1))
+	//{
+	//	lua_pushnumber(luaState, 5);
+	//	lua_pcall(luaState, 1, 1, 0);
+	//	if (lua_isnumber(luaState, -1))
+	//	{
+	//		lua_Number number = lua_tonumber(luaState, -1);
+	//		LOG_INFO(LOG_CATEGORY, "Function returned %f.", static_cast<double>(number));
+	//	}
+	//}
+
+	//lua_getglobal(luaState, "test");
+	//if (lua_isstring(luaState, -1))
+	//{
+	//	const char* string = lua_tostring(luaState, -1);
+	//	LOG_INFO(LOG_CATEGORY, "test = %s.", string);
+	//}
+
+	//lua_close(luaState);
+
+	
 
 	return true;
 
@@ -231,6 +320,10 @@ GraphicsEngine& Engine::GetGraphicsEngine() noexcept
 {
 	return *myGraphicsEngine;
 }
+scriptgraph::Context& Engine::GetScriptGraphContext() noexcept
+{
+	return *myScriptGraphContext;
+}
 
 const Console& Engine::GetConsole() const noexcept
 {
@@ -239,6 +332,14 @@ const Console& Engine::GetConsole() const noexcept
 const CommandParser& Engine::GetCommandParser() const noexcept
 {
 	return *myCommandParser;
+}
+const GraphicsEngine& Engine::GetGraphicsEngine() const noexcept
+{
+	return *myGraphicsEngine;
+}
+const scriptgraph::Context& Engine::GetScriptGraphContext() const noexcept
+{
+	return *myScriptGraphContext;
 }
 const CommonUtilities::InputManager& Engine::GetInputManager() const noexcept
 {

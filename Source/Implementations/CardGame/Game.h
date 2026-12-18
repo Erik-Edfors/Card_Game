@@ -11,6 +11,10 @@
 #include <queue>
 #include <random>
 
+struct lua_State;
+
+struct ScriptResource;
+
 namespace cardgame
 {
 	class GameObject;
@@ -27,6 +31,8 @@ namespace cardgame
 		virtual bool Do(SubmitLocationsCommand aCommand, SubmitLocationsCommand::Result* outResult = nullptr) = 0;
 		virtual bool Do(SubmitAmountCommand aCommand, SubmitAmountCommand::Result* outResult = nullptr) = 0;
 		virtual bool Do(SubmitOptionCommand aCommand, SubmitOptionCommand::Result* outResult = nullptr) = 0;
+
+		virtual bool Do(RunScriptCommand aCommand, RunScriptCommand::Result* outResult = nullptr) = 0;
 
 		virtual bool Do(PlayCommand aCommand, PlayCommand::Result* outResult = nullptr) = 0;
 		virtual bool Do(MoveCardCommand aCommand, MoveCardCommand::Result* outResult = nullptr) = 0;
@@ -56,6 +62,8 @@ namespace cardgame
 
 		static constexpr CommonUtilities::StringHash EVENT_TASK_FINISHED = "EVENT_TASK_FINISHED";
 
+		static constexpr CommonUtilities::StringHash EVENT_CARD_ENTERED = "EVENT_CARD_ENTERED";
+		static constexpr CommonUtilities::StringHash EVENT_CARD_LEFT = "EVENT_CARD_LEFT";
 		static constexpr CommonUtilities::StringHash EVENT_CARD_MOVED = "EVENT_CARD_MOVED";
 		static constexpr CommonUtilities::StringHash EVENT_CARD_PLAYED = "EVENT_CARD_PLAYED";
 		static constexpr CommonUtilities::StringHash EVENT_CARD_CREATED = "EVENT_CARD_CREATED";
@@ -80,30 +88,35 @@ namespace cardgame
 
 		struct EventTaskFinished { TASK_TYPE Type; };
 
+		struct EventCardEntered { CardID Card; LocationID Location; };
+		struct EventCardLeft { CardID Card; LocationID Location; };
 		struct EventCardMoved { CardID Card; LocationID From; LocationID To; };
-		struct EventCardPlayed { CardID Card; ResourceCount Cost; ResourceCount Payed; };
+		struct EventCardPlayed { CardID Card; PlayerID Player; ResourceCount Payed; };
 		struct EventCardCreated { CardID Card; LocationID Location; };
 		struct EventCardRemoved { CardID Card; };
 
-		struct EventTurnBegin { PlayerID Owner; };
-		struct EventTurnEnd { PlayerID Owner; };
+		struct EventTurnBegin { PlayerID Player; };
+		struct EventTurnEnd { PlayerID Player; };
 
 		struct EventLocationCreated { LocationID Location; };
 		struct EventLocationRemoved { LocationID Location; };
 
 		struct EventPlayerCreated { PlayerID Player; };
 		struct EventPlayerRemoved { PlayerID Player; };
-		struct EventPlayerHealed { CardID Source; PlayerID Target; Health Amount; };
-		struct EventPlayerDamaged { CardID Source; PlayerID Target; Health Amount; };
-		struct EventPlayerHealthChanged { CardID Source; PlayerID Target; Health Amount; };
+		struct EventPlayerHealed { CardID Source; PlayerID Player; Health Amount; };
+		struct EventPlayerDamaged { CardID Source; PlayerID Player; Health Amount; };
+		struct EventPlayerHealthChanged { CardID Source; PlayerID Player; Health Amount; };
 		struct EventPlayerNameChanged { PlayerID Player; };
 
-		struct EventPlayerGainedResources { CardID Source; PlayerID Target; ResourceCount Amount; };
-		struct EventPlayerLostResources { CardID Source; PlayerID Target; ResourceCount Amount; };
-		struct EventPlayerResourcesChanged { CardID Source; PlayerID Target; ResourceCount Amount; };
+		struct EventPlayerGainedResources { CardID Source; PlayerID Player; ResourceCount Amount; };
+		struct EventPlayerLostResources { CardID Source; PlayerID Player; ResourceCount Amount; };
+		struct EventPlayerResourcesChanged { CardID Source; PlayerID Player; ResourceCount Amount; };
 
 		bool Initialize(const CardFactory& aCardFactory);
 		bool Shutdown();
+
+		bool PushTask(Task* aTask) override;
+		bool RetractTask(Task* aTask) override;
 
 		bool PushCommand(const Command& aCommand, Command::Result* outResult = nullptr);
 
@@ -146,14 +159,13 @@ namespace cardgame
 		LocationID CreateLocationID() noexcept;
 		PlayerID CreatePlayerID() noexcept;
 
-		bool PushTask(Task* aTask) override;
-		bool RetractTask(Task* aTask) override;
-
 		bool Do(SubmitPlayersCommand aCommand, SubmitPlayersCommand::Result* outResult = nullptr) override;
 		bool Do(SubmitCardsCommand aCommand, SubmitCardsCommand::Result* outResult = nullptr) override;
 		bool Do(SubmitLocationsCommand aCommand, SubmitLocationsCommand::Result* outResult = nullptr) override;
 		bool Do(SubmitAmountCommand aCommand, SubmitAmountCommand::Result* outResult = nullptr) override;
 		bool Do(SubmitOptionCommand aCommand, SubmitOptionCommand::Result* outResult = nullptr) override;
+
+		bool Do(RunScriptCommand aCommand, RunScriptCommand::Result* outResult = nullptr) override;
 
 		bool Do(PlayCommand aCommand, PlayCommand::Result* outResult = nullptr) override;
 		bool Do(MoveCardCommand aCommand, MoveCardCommand::Result* outResult = nullptr) override;
@@ -173,6 +185,11 @@ namespace cardgame
 
 		bool Do(SetSeedCommand aCommand, SetSeedCommand::Result* outResult = nullptr) override;
 		bool Do(GenerateUniformRandomIntegerCommand aCommand, GenerateUniformRandomIntegerCommand::Result* outResult = nullptr) override;
+
+		lua_State* myLuaState;
+
+		size_t myUpdateRecursionCount;
+		size_t myUpdateLoopCount;
 
 		std::mt19937 myRNG;
 

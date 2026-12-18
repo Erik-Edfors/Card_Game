@@ -7,6 +7,8 @@ namespace assets
 {
 	std::filesystem::path locAssetPath;
 
+	std::unordered_map<std::type_index, CommonUtilities::Something> AssetManager::myRegistries = {};
+
 	bool AssetManager::Initialize(const std::filesystem::path& aAssetsPath)
 	{
 		locAssetPath = NormalizeFilePath(aAssetsPath);
@@ -28,7 +30,7 @@ namespace assets
 		return locAssetPath;
 	}
 
-	assets::ResourceID AssetManager::GetID(const char* aNameSpace, const std::filesystem::path& aPath)
+	assets::ResourceID AssetManager::FormatID(const char* aNameSpace, const std::filesystem::path& aPath)
 	{
 		const std::filesystem::path path = NormalizeFilePath(aPath).replace_extension();
 
@@ -45,5 +47,10 @@ namespace assets
 		std::transform(id.begin(), id.end(), id.begin(), toLower);
 
 		return assets::ResourceID(id);
+	}
+
+	assets::ResourceID AssetManager::FormatID(const char* aNameSpace, const char* aPath)
+	{
+		return FormatID(aNameSpace, std::filesystem::path(aPath));
 	}
 }

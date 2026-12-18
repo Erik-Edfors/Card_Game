@@ -15,6 +15,7 @@ namespace CommonUtilities
 		~MemoryReader();
 
 		size_t Read(void* outData, size_t aSize) override;
+		size_t Ignore(size_t aSize) override;
 		bool Readable() const override { return myCursor < mySize; }
 
 		void SetCursor(size_t aCursor) noexcept { myCursor = aCursor; }
@@ -75,9 +76,22 @@ namespace CommonUtilities
 		// readCount is never 0, as Readable() whould return false if it could be.
 		memcpy_s(outData, aSize, reinterpret_cast<const char*>(myMemory) + myCursor, readCount);
 		myCursor += readCount;
+		AddCount(readCount);
 
 		//ReportRead(readCount);
 
+		return readCount;
+	}
+
+	inline size_t MemoryReader::Ignore(size_t aSize)
+	{
+		size_t readCount = aSize;
+		if (myCursor + aSize >= mySize)
+		{
+			readCount = mySize - myCursor;
+		}
+		myCursor += readCount;
+		AddCount(readCount);
 		return readCount;
 	}
 
@@ -112,6 +126,7 @@ namespace CommonUtilities
 		// writeCount is never 0, as Writeable() whould return false if it could be.
 		memcpy_s(reinterpret_cast<char*>(myMemory) + myCursor, mySize - myCursor, aData, writeCount);
 		myCursor += writeCount;
+		AddCount(writeCount);
 
 		//ReportWrite(writeCount);
 

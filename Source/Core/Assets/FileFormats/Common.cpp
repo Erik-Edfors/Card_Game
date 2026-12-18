@@ -4,7 +4,7 @@
 
 namespace assets
 {
-	bool operator ==(const FileHeader& aLHS, const FileHeader& aRHS)
+	bool operator==(const FileHeader& aLHS, const FileHeader& aRHS)
 	{
 		return memcmp(&aLHS, &aRHS, sizeof(FileHeader)) == 0;
 	}

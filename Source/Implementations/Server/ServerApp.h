@@ -43,6 +43,8 @@
 
 #include <memory>
 
+#include <Implementations/Shared/App.h>
+
 class Engine;
 
 namespace shared
@@ -54,7 +56,7 @@ namespace server
 {
 	class Server;
 
-	class ServerApp
+	class ServerApp : public shared::App
 	{
 	public:
 		ServerApp();
@@ -69,7 +71,7 @@ namespace server
 
 		void Exit();
 
-		Engine& GetEngine() const noexcept;
+		Engine& GetEngine() const noexcept override;
 		Server& GetServer() const noexcept;
 
 		bool ResetServer();

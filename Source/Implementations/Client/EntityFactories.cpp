@@ -24,8 +24,9 @@
 
 #include <Implementations/CardGame/Game.h>
 
-#include <Core/Assets/FontRegistry.h>
-#include <Core/Assets/TextureRegistry.h>
+#include <Core/Assets/AssetManager.h>
+
+#include <Core/GraphicsEngine/Assets/TextureAsset.h>
 
 namespace client
 {
@@ -78,14 +79,13 @@ namespace client
 
 	cs::EntityHandle CreateCard(ClientApp& aApp, GameScene& aScene, cardgame::Game& aGame, cardgame::CardID aCardID, cardgame::PlayerID aLocalPlayer)
 	{
+		aApp;
+
 		cs::ComponentSystem& system = aScene.GetComponentSystem();
 		Engine& engine = aScene.GetEngine();
 
 		SpriteRenderLayer* spriteRenderLayer = engine.GetGraphicsEngine().GetRenderLayer<SpriteRenderLayer>();
 		TextRenderLayer* textRenderLayer = engine.GetGraphicsEngine().GetRenderLayer<TextRenderLayer>();
-
-		assets::FontRegistry& fontRegistry = aApp.GetFontRegistry();
-		assets::TextureRegistry& textureRegistry = aApp.GetTextureRegistry();
 
 		const cardgame::Card* card = aGame.GetCard(aCardID);
 		if (card == nullptr)
@@ -122,21 +122,21 @@ namespace client
 		cs::ComponentRef<CardComponent> cardComp = system.AddComponent<CardComponent>(entityHandle, &aScene, aCardID, spriteFront.Get(), spriteBack.Get(), title.Get(), text.Get());
 
 		spriteFront->SetEnabled(false);
-		spriteFront->SetAtlas(textureRegistry.Get("core:card_base")->ShaderResource.Get());
+		spriteFront->SetAtlas(assets::AssetManager::GetRegistry<TextureAsset>().Get("core:card_base")->ShaderResource.Get());
 		spriteFront->SetOrigin(spriteOrigin);
 
-		spriteBack->SetAtlas(textureRegistry.Get("core:card_back")->ShaderResource.Get());
+		spriteBack->SetAtlas(assets::AssetManager::GetRegistry<TextureAsset>().Get("core:card_back")->ShaderResource.Get());
 		spriteBack->SetOrigin(spriteOrigin);
 
 		title->SetEnabled(false);
-		title->SetFont(fontRegistry.Get("core:arial"));
+		title->SetFont(assets::AssetManager::GetRegistry<FontAsset>().Get("core:arial"));
 		title->SetAlignment(0.5f);
 		title->SetFontSize(0.1f);
 		title->SetColor({ 0.f, 0.f, 0.f, 1.f });
 		title->SetText("Title");
 
 		text->SetEnabled(false);
-		text->SetFont(fontRegistry.Get("core:arial"));
+		text->SetFont(assets::AssetManager::GetRegistry<FontAsset>().Get("core:arial"));
 		text->SetFontSize(0.05f);
 		text->SetColor({ 0.f, 0.f, 0.f, 1.f });
 		text->SetText("Text");
@@ -182,8 +182,6 @@ namespace client
 
 		SpriteRenderLayer* spriteRenderLayer = engine.GetGraphicsEngine().GetRenderLayer<SpriteRenderLayer>();
 
-		assets::TextureRegistry& textureRegistry = aApp.GetTextureRegistry();
-
 		const cardgame::Player* gamePlayer = aGame.GetPlayer(aPlayer);
 
 		const cardgame::LocationID deck = gamePlayer->GetDeckLocation();
@@ -219,7 +217,7 @@ namespace client
 
 		transform->SetScale({ 0.2f, 0.2f, 1.f });
 
-		sprite->SetAtlas(textureRegistry.Get("core:player_icon")->ShaderResource.Get());
+		sprite->SetAtlas(assets::AssetManager::GetRegistry<TextureAsset>().Get("core:player_icon")->ShaderResource.Get());
 		sprite->SetOrigin({ 0.5f, 0.5f });
 
 		return entity;
@@ -280,9 +278,6 @@ namespace client
 	{
 		constexpr float fontSize = 0.025f;
 
-		assets::FontRegistry& fontRegistry = aApp.GetFontRegistry();
-		assets::TextureRegistry& textureRegistry = aApp.GetTextureRegistry();
-
 		SpriteRenderLayer* spriteRenderLayer = aApp.GetEngine().GetGraphicsEngine().GetRenderLayer<SpriteRenderLayer>();
 		TextRenderLayer* textRenderLayer = aApp.GetEngine().GetGraphicsEngine().GetRenderLayer<TextRenderLayer>();
 
@@ -303,10 +298,10 @@ namespace client
 		textTransform->SetTranslation({ 0.2f * fontSize, 0.25f * fontSize, -0.01f });
 
 		cs::ComponentRef<SpriteComponent> sprite = system.AddComponent<SpriteComponent>(spriteHandle, spriteRenderLayer);
-		sprite->SetAtlas(textureRegistry.Get("core:player_info_back")->ShaderResource.Get());
+		sprite->SetAtlas(assets::AssetManager::GetRegistry<TextureAsset>().Get("core:player_info_back")->ShaderResource.Get());
 
 		cs::ComponentRef<TextComponent> text = system.AddComponent<TextComponent>(textHandle, textRenderLayer);
-		text->SetFont(fontRegistry.Get("core:arial"));
+		text->SetFont(assets::AssetManager::GetRegistry<FontAsset>().Get("core:arial"));
 		text->SetFontSize(fontSize);
 		text->SetColor({ 0.f, 0.f, 0.f, 1.f });
 
@@ -319,9 +314,6 @@ namespace client
 		constexpr float fontSize = 0.025f;
 
 		const CommonUtilities::InputManager& input = aApp.GetEngine().GetInputManager();
-
-		assets::FontRegistry& fontRegistry = aApp.GetFontRegistry();
-		assets::TextureRegistry& textureRegistry = aApp.GetTextureRegistry();
 
 		SpriteRenderLayer* spriteRenderLayer = aApp.GetEngine().GetGraphicsEngine().GetRenderLayer<SpriteRenderLayer>();
 		TextRenderLayer* textRenderLayer = aApp.GetEngine().GetGraphicsEngine().GetRenderLayer<TextRenderLayer>();
@@ -343,14 +335,14 @@ namespace client
 		textTransform->SetTranslation({ 0.f * fontSize, -0.4f * fontSize, -0.01f });
 
 		cs::ComponentRef<SpriteComponent> sprite = system.AddComponent<SpriteComponent>(spriteHandle, spriteRenderLayer);
-		sprite->SetAtlas(textureRegistry.Get("core:button_frame")->ShaderResource.Get());
+		sprite->SetAtlas(assets::AssetManager::GetRegistry<TextureAsset>().Get("core:button_frame")->ShaderResource.Get());
 		sprite->SetOrigin({ 0.5f, 0.5f });
 
 		cs::ComponentRef<ButtonComponent> button = system.AddComponent<ButtonComponent>(entity, &input, sprite.Get());
 		button->SetCallback(aCallback, aUserData);
 
 		cs::ComponentRef<TextComponent> text = system.AddComponent<TextComponent>(textHandle, textRenderLayer);
-		text->SetFont(fontRegistry.Get("core:arial"));
+		text->SetFont(assets::AssetManager::GetRegistry<FontAsset>().Get("core:arial"));
 		text->SetFontSize(fontSize);
 		text->SetColor({ 0.f, 0.f, 0.f, 1.f });
 		text->SetAlignment(0.5f);

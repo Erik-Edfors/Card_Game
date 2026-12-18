@@ -67,6 +67,33 @@ Triggers call one or more effects.
 
 All triggers are locked when triggered until all effects and triggers are played out. This means that a card cannot have a trigger that is in some remove way triggered again by its own effect in an infinite loop.
 
+# Script Graph
+
+## Use
+To use a ScriptGraph, the user will first need to initialize a Context.
+The Context is an object responsible for generating ids and registering node/pin types.
+
+A ScriptGraph can be constructed empty, or loaded from a file. A ScriptGraph can also be saved to a file.
+
+To Add a Node to the ScriptGraph, the user calls ScriptGraph::CreateNode(Type), which creates a managed Node and returns a reference.
+
+To add a link between Pins, the user should first get the two nodes to link, get the pins from them, and then call ScriptGraph::Link(Pin1, Pin2).
+Only an Input and Output pin can be linked.
+
+To register a Node type, create a Node class implementing the base class Node.
+Then Implement virtual OnInit, in which you can call Node::CreatePin\<_PinTy\>(Name), which creates a managed Pin and returns a reference.
+Pins must have unique names on a Node. Using the reference, callbacks can be added, which are called when the pin is linked.
+
+By default, there exists 4 kinds of pins. ValueInputPin\<_Ty\>, ValueOutputPin\<_Ty\>, FlowInputPin and FlowOutputPin. ValueOutputPin can either be assigned a value, or given a callback for fetching one. When a ValueInputPin has its value fetched, its linked output pin is queried for its value. FlowInputPin can be assigned a callback, which is called when a FlowOutputPin is invoked. A FlowOutputPin can only ever be assigned one linked pin.
+
+When saving, All Nodes and Pins have an optional OnSerialize, and OnDeserialize overload, which can be used to save relevant data.
+
+When serializing a ScriptGraph, the information needed is; The type id of nodes, links between pins, and any further outside modification made.
+
+To make sure that outside modifications remain, pins should serialize their internal state, so that when recreated and then deserialized, they are set up exactly the same as when saved. This may, or may not include links to other pins. This does not however include callbacks.
+
+As callbacks cannot be serialized, they should be passed to the pin in the constructor, so that outside users cannot change the callback.
+
 <!-- [Old Plan] -->
 <!-- # Plan
 

@@ -6,6 +6,8 @@ namespace cardgame
 	bool GameObject::PushTask(Game& aGame, Task* aTask) { return static_cast<GameObjectInterface&>(aGame).PushTask(aTask); }
 	bool GameObject::RetractTask(Game& aGame, Task* aTask) { return static_cast<GameObjectInterface&>(aGame).RetractTask(aTask); }
 
+	bool GameObject::Do(Game& aGame, RunScriptCommand aCommand, RunScriptCommand::Result* outResult) { return static_cast<GameObjectInterface&>(aGame).Do(aCommand, outResult); }
+
 	bool GameObject::Do(Game& aGame, PlayCommand aCommand, PlayCommand::Result* outResult) { return static_cast<GameObjectInterface&>(aGame).Do(aCommand, outResult); }
 	bool GameObject::Do(Game& aGame, MoveCardCommand aCommand, MoveCardCommand::Result* outResult) { return static_cast<GameObjectInterface&>(aGame).Do(aCommand, outResult); }
 	bool GameObject::Do(Game& aGame, CreateCardCommand aCommand, CreateCardCommand::Result* outResult) { return static_cast<GameObjectInterface&>(aGame).Do(aCommand, outResult); }

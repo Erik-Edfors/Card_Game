@@ -15,8 +15,7 @@
 
 #include <Core/RenderHardwareInterface/Window.h>
 
-#include <Core/Assets/TextureRegistry.h>
-#include <Core/Assets/FontRegistry.h>
+#include <Core/Assets/AssetManager.h>
 
 namespace client
 {
@@ -40,8 +39,6 @@ namespace client
 		{
 			//TODO: Log failed to register components.
 		}
-
-		assets::FontRegistry& fontRegistry = myApp->GetFontRegistry();
 
 		SpriteRenderLayer* spriteRL = GetEngine().GetGraphicsEngine().GetRenderLayer<SpriteRenderLayer>();
 		TextRenderLayer* textRL = GetEngine().GetGraphicsEngine().GetRenderLayer<TextRenderLayer>();
@@ -76,7 +73,7 @@ namespace client
 		myText = text;
 
 		text->SetColor({ 1.f, 1.f, 1.f, 1.f });
-		text->SetFont(fontRegistry.Get("core:arialbd"));
+		text->SetFont(assets::AssetManager::GetRegistry<FontAsset>().Get("core:arialbd"));
 		text->SetFontSize(0.2f);
 		text->SetAlignment(0.5f);
 

@@ -12,11 +12,14 @@ namespace shared
 
 		void Initialize(
 			cardgame::Game* aGame,
+			std::string_view aPrompt,
 			cardgame::PlayerID aAuthority,
 			unsigned int aMintargets,
 			unsigned int aMaxTargets
 		);
 		void Reset();
+
+		void SetPrompt(std::string_view aPrompt) noexcept;
 
 		void SetMinTargets(unsigned int aAmount) noexcept;
 		void SetMaxTargets(unsigned int aAmount) noexcept;
@@ -40,15 +43,13 @@ namespace shared
 		virtual bool Submit(TargetID* aTargets, size_t aNumTargets) override;
 
 	private:
-		void UpdateDescriptor();
-
 		cardgame::PlayerID myAuthority;
 		cardgame::CardID myTarget;
 		cardgame::Game* myGame;
 
 		std::unordered_set<cardgame::CardID> myInvalidTargets;
 
-		std::string myDescriptor;
+		std::string myPrompt;
 
 		std::vector<cardgame::CardID> myTargets;
 		bool myFinished;

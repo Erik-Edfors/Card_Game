@@ -44,6 +44,8 @@
 
 #include <Core/RenderHardwareInterface/PImpl.hpp>
 
+#include <Implementations/Shared/App.h>
+
 namespace shared
 {
 	class NetworkManager;
@@ -68,7 +70,7 @@ namespace client
 {
 	class Client;
 
-	class ClientApp
+	class ClientApp : public shared::App
 	{
 	public:
 		ClientApp();
@@ -83,18 +85,18 @@ namespace client
 
 		void Exit();
 
-		assets::FontRegistry& GetFontRegistry() const noexcept;
-		assets::ShaderRegistry& GetShaderRegistry() const noexcept;
-		assets::TextureRegistry& GetTextureRegistry() const noexcept;
+		//assets::FontRegistry& GetFontRegistry() const noexcept;
+		//assets::ShaderRegistry& GetShaderRegistry() const noexcept;
+		//assets::TextureRegistry& GetTextureRegistry() const noexcept;
 
-		Engine& GetEngine() const noexcept;
+		Engine& GetEngine() const noexcept override;
 		Client& GetClient() const noexcept;
 
 	private:
 		std::unique_ptr<Client> myClient;
-		std::unique_ptr<assets::FontRegistry> myFontRegistry;
-		std::unique_ptr<assets::ShaderRegistry> myShaderRegistry;
-		std::unique_ptr<assets::TextureRegistry> myTextureRegistry;
+		//std::unique_ptr<assets::FontRegistry> myFontRegistry;
+		//std::unique_ptr<assets::ShaderRegistry> myShaderRegistry;
+		//std::unique_ptr<assets::TextureRegistry> myTextureRegistry;
 		std::unique_ptr<Engine> myEngine;
 		HWND myWindow;
 		bool myExiting;

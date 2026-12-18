@@ -40,6 +40,25 @@ group("Launchers")
     		Server_LauncherDir .. "**.cpp",
     	}
 
+    Editor_LauncherDir = launchersDir .. "Editor_Launcher/"
+    project("Editor_Launcher")
+        location(Editor_LauncherDir)
+
+        kind("WindowedApp")
+        language("C++")
+        cppdialect("C++20")
+        
+        links {
+            "Editor",
+            "CommonUtilities"
+        }
+
+        files {
+            Editor_LauncherDir .. "**.h",
+            Editor_LauncherDir .. "**.hpp",
+            Editor_LauncherDir .. "**.cpp"
+        }
+
 toolsDir = Settings.SourceDir .. "Tools/"
 group("Tools")
     
@@ -144,7 +163,9 @@ group("Implementations")
         cppdialect("C++20")
 
         links {
-            "Logger"
+            "Logger",
+            "CardGame",
+            "ScriptGraphNodes"
         }
 
         includedirs {
@@ -170,7 +191,8 @@ group("Implementations")
 
         links {
             "Logger",
-            "CommonUtilities"
+            "CommonUtilities",
+            "lua"
         }
 
         includedirs {
@@ -181,6 +203,30 @@ group("Implementations")
     		cardGameDir .. "**.h",
     		cardGameDir .. "**.hpp",
     		cardGameDir .. "**.cpp",
+    	}
+
+    scriptGraphNodesDir = implementationsDir .. "ScriptGraphNodes/"
+    project("ScriptGraphNodes")
+        location(scriptGraphNodesDir)
+
+        kind("StaticLib")
+        language("C++")
+        cppdialect("C++20")
+
+        links {
+            "Logger",
+            "CommonUtilities",
+            "ScriptGraph"
+        }
+
+        includedirs {
+            scriptGraphNodesDir
+        }
+
+        files {
+    		scriptGraphNodesDir .. "**.h",
+    		scriptGraphNodesDir .. "**.hpp",
+    		scriptGraphNodesDir .. "**.cpp",
     	}
     
     ClientDir = implementationsDir .. "Client/"
@@ -254,6 +300,44 @@ group("Implementations")
     		ServerDir .. "**.h",
     		ServerDir .. "**.hpp",
     		ServerDir .. "**.cpp",
+    	}
+    
+    EditorDir = implementationsDir .. "Editor/"
+    project("Editor")
+        location(EditorDir)
+
+        kind("StaticLib")
+        language("C++")
+        cppdialect("C++20")
+
+        links {
+            "Shared",
+            "GraphicsEngine",
+            "Engine",
+            "CommonUtilities",
+            "Logger",
+            "CardGame",
+            "Networking",
+            "imgui-node-editor",
+            "ScriptGraphNodes",
+
+            "d3d11.lib",
+            "dxguid.lib",
+            "dxgi.lib",
+            "d3dcompiler.lib"
+        }
+
+        includedirs {
+            EditorDir
+        }
+
+        pchheader("Editor.pch.h")
+    	pchsource(EditorDir .. "Editor.pch.cpp")
+
+        files {
+    		EditorDir .. "**.h",
+    		EditorDir .. "**.hpp",
+    		EditorDir .. "**.cpp",
     	}
 
 coreDir = Settings.SourceDir .. "Core/"
@@ -399,10 +483,10 @@ group("Core")
     		componentSystemDir .. "**.hpp",
     		componentSystemDir .. "**.cpp",
     	}
-    
-    engineDir = coreDir .. "Engine/"
-    project("Engine")
-        location(engineDir)
+
+    scriptGraphDir = coreDir .. "ScriptGraph/"
+    project("ScriptGraph")
+        location(scriptGraphDir)
 
         kind("StaticLib")
         language("C++")
@@ -410,23 +494,20 @@ group("Core")
         
         links {
             "CommonUtilities",
-            "GraphicsEngine",
-            "ComponentSystem",
-            "Assets",
             "Logger"
         }
 
         includedirs {
-            engineDir
+            scriptGraphDir
         }
 
-        pchheader("Engine.pch.h")
-    	pchsource(engineDir .. "Engine.pch.cpp")
+        pchheader("ScriptGraph.pch.h")
+    	pchsource(scriptGraphDir .. "ScriptGraph.pch.cpp")
 
         files {
-    		engineDir .. "**.h",
-    		engineDir .. "**.hpp",
-    		engineDir .. "**.cpp",
+    		scriptGraphDir .. "**.h",
+    		scriptGraphDir .. "**.hpp",
+    		scriptGraphDir .. "**.cpp",
     	}
 
     networkingDir = coreDir .. "Networking/"
@@ -462,6 +543,8 @@ group("Core")
         language("C++")
         cppdialect("C++20")
 
+        warnings("Off")
+
         includedirs {
             imguiDir
         }
@@ -470,6 +553,111 @@ group("Core")
     		imguiDir .. "**.h",
     		imguiDir .. "**.hpp",
     		imguiDir .. "**.cpp",
+    	}
+
+    imguiNodeEditorDir = coreDir .. "imgui-node-editor/"
+    project("imgui-node-editor")
+        location(imguiNodeEditorDir)
+
+        kind("StaticLib")
+        language("C++")
+        cppdialect("C++20")
+
+        warnings("Off")
+
+        includedirs {
+            imguiNodeEditorDir
+        }
+
+        files {
+    		imguiNodeEditorDir .. "**.h",
+    		imguiNodeEditorDir .. "**.hpp",
+    		imguiNodeEditorDir .. "**.cpp",
+    		imguiNodeEditorDir .. "**.inl",
+    	}
+
+    luaDir = coreDir .. "lua/"
+    project("lua")
+        location(luaDir)
+
+        kind("StaticLib")
+        language("C++")
+        cppdialect("C++20")
+
+        warnings("Off")
+
+        defines {
+            "_CRT_SECURE_NO_WARNINGS"
+        }
+
+        includedirs {
+            luaDir
+        }
+
+        files {
+            luaDir .. "**.h",
+            luaDir .. "**.c"
+        }
+
+        filter("configurations:Debug")
+            defines {
+                "LUA_USE_APICHECK"
+            }
+    
+    luaInterfaceDir = coreDir .. "LuaInterface/"
+    project("LuaInterface")
+        location(luaInterfaceDir)
+
+        kind("StaticLib")
+        language("C++")
+        cppdialect("C++20")
+        
+        warnings("Off")
+
+        defines {
+            "_CRT_SECURE_NO_WARNINGS"
+        }
+
+        includedirs {
+            luaInterfaceDir
+        }
+
+        files {
+            luaInterfaceDir .. "**.h",
+            luaInterfaceDir .. "**.hpp",
+            luaInterfaceDir .. "**.cpp",
+            luaInterfaceDir .. "**.c"
+        }
+
+    engineDir = coreDir .. "Engine/"
+    project("Engine")
+        location(engineDir)
+
+        kind("StaticLib")
+        language("C++")
+        cppdialect("C++20")
+        
+        links {
+            "CommonUtilities",
+            "GraphicsEngine",
+            "ComponentSystem",
+            "Assets",
+            "lua",
+            "LuaInterface",
+            "Logger"
+        }
+
+        includedirs {
+            engineDir
+        }
+
+        pchheader("Engine.pch.h")
+    	pchsource(engineDir .. "Engine.pch.cpp")
+
+        files {
+    		engineDir .. "**.h",
+    		engineDir .. "**.hpp",
+    		engineDir .. "**.cpp",
     	}
         
     shadersDir = coreDir .. "Shaders/"

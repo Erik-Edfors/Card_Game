@@ -15,12 +15,13 @@ namespace shared
 	TargetPlayCardsTask::~TargetPlayCardsTask()
 	{
 	}
-	void TargetPlayCardsTask::Initialize(cardgame::Game* aGame, cardgame::PlayerID aAuthority, unsigned int aMinTargets, unsigned int aMaxTargets)
+	void TargetPlayCardsTask::Initialize(cardgame::Game* aGame, std::string_view aPrompt, cardgame::PlayerID aAuthority, unsigned int aMinTargets, unsigned int aMaxTargets)
 	{
 		Reset();
 
 		myGame = aGame;
-
+		
+		SetPrompt(aPrompt);
 		SetMinTargets(aMinTargets);
 		SetMaxTargets(aMaxTargets);
 		SetAuthority(aAuthority);
@@ -30,15 +31,17 @@ namespace shared
 		myTargets.clear();
 		myFinished = false;
 	}
+	void TargetPlayCardsTask::SetPrompt(std::string_view aPrompt) noexcept
+	{
+		myPrompt = aPrompt;
+	}
 	void TargetPlayCardsTask::SetMinTargets(unsigned int aAmount) noexcept
 	{
 		myMin = aAmount;
-		UpdateDescriptor();
 	}
 	void TargetPlayCardsTask::SetMaxTargets(unsigned int aAmount) noexcept
 	{
 		myMax = aAmount;
-		UpdateDescriptor();
 	}
 	void TargetPlayCardsTask::AddInvalidTarget(cardgame::CardID aID) noexcept
 	{
@@ -66,7 +69,7 @@ namespace shared
 	}
 	const char* TargetPlayCardsTask::GetDescriptor() const
 	{
-		return myDescriptor.c_str();
+		return myPrompt.c_str();
 	}
 	bool TargetPlayCardsTask::IsFinished() const
 	{
@@ -119,24 +122,5 @@ namespace shared
 		myFinished = true;
 
 		return true;
-	}
-	void TargetPlayCardsTask::UpdateDescriptor()
-	{
-		if (GetMinTargets() == 1 && GetMaxTargets() == 1)
-		{
-			myDescriptor = "Choose a Target Card";
-		}
-		else if (GetMinTargets() == GetMaxTargets())
-		{
-			myDescriptor = std::format("Choose {} Target Cards", GetMinTargets());
-		}
-		else if (GetMinTargets() == 0)
-		{
-			myDescriptor = std::format("Choose up to {} Target Card(s)", GetMaxTargets());
-		}
-		else
-		{
-			myDescriptor = std::format("Choose between {} to {} Target Cards", GetMinTargets(), GetMaxTargets());
-		}
 	}
 }

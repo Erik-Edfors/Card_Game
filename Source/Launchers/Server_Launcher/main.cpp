@@ -169,6 +169,7 @@ extern int WINAPI wWinMain(
 	}
 
 	result = GuardedMain(args, static_cast<size_t>(numArgs));
+	logger::Logger::Wait();
 	system("Pause");
 
 #endif

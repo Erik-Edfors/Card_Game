@@ -60,11 +60,11 @@ float TextComponent::GetAlignment() const noexcept
 	return myText.GetAlignment();
 }
 
-void TextComponent::SetFont(const assets::FontFile* aFont) noexcept
+void TextComponent::SetFont(const FontAsset* aFont) noexcept
 {
 	myText.SetFont(aFont);
 }
-const assets::FontFile* TextComponent::GetFont() const noexcept
+const FontAsset* TextComponent::GetFont() const noexcept
 {
 	return myText.GetFont();
 }

@@ -458,7 +458,7 @@ namespace client
 		myEndTurnButton = cs.GetComponent<ButtonComponent>(endTurnButtonHandle);
 
 		cardgame::CardFactory factory;
-		shared::RegisterCards(factory);
+		shared::RegisterCards(GetEngine(), factory);
 
 		if (not myGame.Initialize(factory))
 		{
@@ -742,8 +742,8 @@ namespace client
 		cs::ComponentRef<CardComponent> card = system.GetComponent<CardComponent>(entity);
 		myCards[card->GetCard()->GetID()] = card;
 
-		cs::ComponentRef<TransformComponent> transform = GetComponentSystem().GetComponent<TransformComponent>(entity);
-		transform->SetTranslation({ 0.75f * static_cast<float>(aEvent.Card), 0.25f, 0.5f });
+		//cs::ComponentRef<TransformComponent> transform = GetComponentSystem().GetComponent<TransformComponent>(entity);
+		//transform->SetTranslation({ 0.75f * static_cast<float>(aEvent.Card), 0.25f, 0.5f });
 
 		auto locationIt = myLocations.find(aEvent.Location);
 		if (locationIt != myLocations.end())

@@ -83,7 +83,7 @@ namespace shared
 		BeginListen(cardgame::Game::EVENT_CARD_PLAYED);
 		BeginListen(cardgame::Game::EVENT_TASK_FINISHED);
 
-		myTargetsTask.Initialize(&GetGame(), GetOwner(), 1, 1);
+		myTargetsTask.Initialize(&GetGame(), "Choose a Card to Destroy", GetOwner(), 1, 1);
 		myTargetsTask.AddInvalidTarget(GetID());
 	}
 	bool DestroyCard::OnEvent(CommonUtilities::StringHash aEvent, const std::any& aData)

@@ -7,6 +7,8 @@
 #include <Core/Engine/Console.h>
 #include <Core/Engine/CommandParser.h>
 
+#include <Implementations/Shared/Shared.h>
+
 #include <Core/GraphicsEngine/GraphicsEngine.h>
 
 #include <Core/RenderHardwareInterface/Device.h>
@@ -117,6 +119,12 @@ namespace server
 			return false;
 		}
 		//myServer->SetAllowingConnections(true);	// TODO: Only allow when game is ready.
+
+		if (not shared::Initialize(*this))
+		{
+			LOG_ERROR(LOG_CATEGORY, "Failed to initialize Shared library!");
+			return false;
+		}
 
 		myEngine->GetCommandParser().AddCommand(
 			"ping",

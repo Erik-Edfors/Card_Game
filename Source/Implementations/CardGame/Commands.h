@@ -11,6 +11,8 @@ namespace cardgame
 		COMMAND_SUBMIT_AMOUNT,
 		COMMAND_SUBMIT_OPTION,
 
+		COMMAND_RUN_SCRIPT,
+
 		COMMAND_PLAY,
 		COMMAND_MOVE_CARD,
 		COMMAND_CREATE_CARD,
@@ -86,6 +88,17 @@ namespace cardgame
 		size_t Index;
 	};
 
+	// Fetches and runs a script resource.
+	struct RunScriptCommand
+	{
+		struct Result
+		{
+			bool Error;
+		};
+
+		char ResourceID[MAX_RESOURCE_NAME_SIZE];
+	};
+
 	// Plays a card, if playable, and the player can pay its cost.
 	struct PlayCommand
 	{
@@ -94,7 +107,6 @@ namespace cardgame
 			LocationID NewLocation;
 		};
 
-		PlayerID Authority;
 		PlayerID Player;
 		CardID Card;
 		bool IgnoreCost;
@@ -273,6 +285,8 @@ namespace cardgame
 			SubmitAmountCommand::Result SubmitAmount;
 			SubmitOptionCommand::Result SubmitOption;
 
+			RunScriptCommand::Result RunScript;
+
 			PlayCommand::Result Play;
 			MoveCardCommand::Result MoveCard;
 			CreateCardCommand::Result CreateCard;
@@ -301,6 +315,8 @@ namespace cardgame
 			SubmitLocationsCommand SubmitLocations;
 			SubmitAmountCommand SubmitAmount;
 			SubmitOptionCommand SubmitOption;
+
+			RunScriptCommand RunScript;
 
 			PlayCommand Play;
 			MoveCardCommand MoveCard;

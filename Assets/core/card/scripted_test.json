@@ -1,0 +1,6 @@
+{
+    "Name": "Scripted",
+    "Description": "Cost: 2 RP.\n\nHas an unknown scripted effect.",
+    "Cost": 2,
+    "ScriptGraph": "core:test_card_script"
+}

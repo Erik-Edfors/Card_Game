@@ -10,6 +10,8 @@
 #include <Core/Engine/Console.h>
 #include <Core/Engine/CommandParser.h>
 
+#include <Implementations/Shared/Shared.h>
+
 //TEMPORARY:
 #include <Core/GraphicsEngine/GraphicsEngine.h>
 #include <Core/GraphicsEngine/Projection.h>
@@ -33,18 +35,12 @@
 
 #include <Core/imgui/imgui.h>
 
-#include <Core/Assets/FontRegistry.h>
-#include <Core/Assets/ShaderRegistry.h>
-#include <Core/Assets/TextureRegistry.h>
-
 #include <Implementations/Shared/Network/NetworkManager.h>
 #include <Implementations/Shared/Network/Messages.h>
 
 #include <Core/Networking/Networking.h>
 
 #include <Core/CommonUtilities/ArgsParser.hpp>
-
-#include <fstream>
 
 #define FILE_CATEGORY "ClientApp.cpp"
 #define CLASS_CATEGORY FILE_CATEGORY"->ClientApp"
@@ -204,6 +200,12 @@ namespace client
 		myEngine->SetConsoleEnabled(true);
 #endif
 
+		if (not shared::Initialize(*this))
+		{
+			LOG_ERROR(LOG_CATEGORY, "Failed to initialize Shared library!");
+			return false;
+		}
+
 		myEngine->GetCommandParser().AddCommand(
 			"ping",
 			&Ping,
@@ -223,17 +225,17 @@ namespace client
 		myClient->SetMessageCallback<shared::NM_Ping>(&OnPing, this);
 
 		// Loading Resources
-		myFontRegistry = std::make_unique<assets::FontRegistry>();
-		myShaderRegistry = std::make_unique<assets::ShaderRegistry>(myEngine->GetGraphicsEngine().GetDevice());
-		myTextureRegistry = std::make_unique<assets::TextureRegistry>(myEngine->GetGraphicsEngine().GetDevice());
+		//myFontRegistry = std::make_unique<assets::FontRegistry>();
+		//myShaderRegistry = std::make_unique<assets::ShaderRegistry>(myEngine->GetGraphicsEngine().GetDevice());
+		//myTextureRegistry = std::make_unique<assets::TextureRegistry>(myEngine->GetGraphicsEngine().GetDevice());
 
-		myFontRegistry->Load("core", assets::AssetManager::GetAssetsPath() / "Font");
-		myShaderRegistry->Load("core", assets::AssetManager::GetAssetsPath() / "Shader");
-		myTextureRegistry->Load("core", assets::AssetManager::GetAssetsPath() / "Texture");
+		//myFontRegistry->Load("core", assets::AssetManager::GetAssetsPath() / "Font");
+		//myShaderRegistry->Load("core", assets::AssetManager::GetAssetsPath() / "Shader");
+		//myTextureRegistry->Load("core", assets::AssetManager::GetAssetsPath() / "Texture");
 
 		// Setting up graphics layers
-		SpriteRenderLayer* spriteRenderLayer = myEngine->GetGraphicsEngine().AddRenderLayer<SpriteRenderLayer>(myShaderRegistry.get());
-		TextRenderLayer* renderLayer = myEngine->GetGraphicsEngine().AddRenderLayer<TextRenderLayer>(myShaderRegistry.get());
+		SpriteRenderLayer* spriteRenderLayer = myEngine->GetGraphicsEngine().AddRenderLayer<SpriteRenderLayer>();
+		TextRenderLayer* renderLayer = myEngine->GetGraphicsEngine().AddRenderLayer<TextRenderLayer>();
 
 		graphics::PImpl<graphics::RenderTarget> renderTarget;
 		myEngine->GetGraphicsEngine().GetDevice()->GetBufferRenderTarget(&renderTarget);
@@ -278,9 +280,9 @@ namespace client
 		}
 		myEngine.reset();
 		myClient.reset();
-		myFontRegistry.reset();
-		myShaderRegistry.reset();
-		myTextureRegistry.reset();
+		//myFontRegistry.reset();
+		//myShaderRegistry.reset();
+		//myTextureRegistry.reset();
 		myExiting = false;
 
 		return result;
@@ -328,18 +330,18 @@ namespace client
 		myExiting = true;
 	}
 
-	assets::FontRegistry& ClientApp::GetFontRegistry() const noexcept
-	{
-		return *myFontRegistry;
-	}
-	assets::ShaderRegistry& ClientApp::GetShaderRegistry() const noexcept
-	{
-		return *myShaderRegistry;
-	}
-	assets::TextureRegistry& ClientApp::GetTextureRegistry() const noexcept
-	{
-		return *myTextureRegistry;
-	}
+	//assets::FontRegistry& ClientApp::GetFontRegistry() const noexcept
+	//{
+	//	return *myFontRegistry;
+	//}
+	//assets::ShaderRegistry& ClientApp::GetShaderRegistry() const noexcept
+	//{
+	//	return *myShaderRegistry;
+	//}
+	//assets::TextureRegistry& ClientApp::GetTextureRegistry() const noexcept
+	//{
+	//	return *myTextureRegistry;
+	//}
 	Engine& ClientApp::GetEngine() const noexcept
 	{
 		return *myEngine;

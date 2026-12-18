@@ -1,9 +1,10 @@
 #pragma once
 #include "RenderHardwareInterface.pch.h"
-#include "../imgui.h"
+#include "imgui.h"
 
-#include "Window_DX11Impl.h"
-#include "Device_DX11Impl.h"
+#include "DX11/Window_DX11Impl.h"
+#include "DX11/Device_DX11Impl.h"
+#include "DX11/Objects/ShaderResource_DX11Impl.h"
 
 #include <Core/imgui/imgui.h>
 #include <Core/imgui/imgui_impl_dx11.h>
@@ -78,6 +79,18 @@ namespace graphics
 	{
 		ImGui::Render();
 		ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+
+		return true;
+	}
+	bool ImGuiGetTextureRef(ShaderResource* aShaderResource, ImTextureRef* outTextureRef)
+	{
+		ShaderResource_DX11Impl* dx11ShaderResource = dynamic_cast<ShaderResource_DX11Impl*>(aShaderResource);
+		if (dx11ShaderResource == nullptr)
+		{
+			return false;
+		}
+
+		*outTextureRef = dx11ShaderResource->GetShaderResourceView();
 
 		return true;
 	}

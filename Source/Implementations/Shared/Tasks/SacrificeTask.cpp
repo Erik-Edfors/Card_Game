@@ -79,7 +79,7 @@ namespace shared
 	{
 		return myFinished;
 	}
-	cardgame::CardID SacrificeTask::GetAuthority() const
+	cardgame::PlayerID SacrificeTask::GetAuthority() const
 	{
 		return myAuthority;
 	}

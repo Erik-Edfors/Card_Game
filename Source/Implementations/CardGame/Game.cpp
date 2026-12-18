@@ -1,13 +1,42 @@
 #include "Game.h"
-#include <ranges>
 #include "Task.h"
+#include "Lua/Lua.h"
+
+#include <Core/LuaInterface/Resources/Script.h>
+
+#include <Core/Assets/AssetManager.h>
+
+#include <ranges>
+
+extern "C" {
+#include <Core/lua/lua.h>
+#include <Core/lua/lualib.h>
+#include <Core/lua/lauxlib.h>
+}
+#include <Core/LuaInterface/Libraries/Resources.h>
+#include <Core/LuaInterface/Libraries/Secure/Base.h>
+#include <Core/LuaInterface/Libraries/Secure/Debug.h>
+#include <Core/LuaInterface/Libraries/Secure/IO.h>
+#include <Core/LuaInterface/Libraries/Secure/Math.h>
+#include <Core/LuaInterface/Libraries/Secure/OS.h>
+#include <Core/LuaInterface/Libraries/Secure/String.h>
+#include <Core/LuaInterface/Libraries/Secure/Table.h>
 
 namespace cardgame
 {
+	static int lua_panic(lua_State* aState)
+	{
+		aState;
+		throw std::exception("Lua encountered an unrecoverable error!");
+	}
+
 	Game::Game() :
-		myNextCardID(INVALID_CARD_ID + 1),
-		myNextLocationID(INVALID_LOCATION_ID + 1),
-		myNextPlayerID(INVALID_PLAYER_ID + 1),
+		myLuaState(nullptr),
+		myUpdateRecursionCount(0),
+		myUpdateLoopCount(0),
+		myNextCardID(INVALID_CARD_ID.Handle + 1),
+		myNextLocationID(INVALID_LOCATION_ID.Handle + 1),
+		myNextPlayerID(INVALID_PLAYER_ID.Handle + 1),
 		myTurnIndex(0)
 	{
 		myRNG.seed(0);
@@ -19,6 +48,23 @@ namespace cardgame
 	bool Game::Initialize(const CardFactory& aCardFactory)
 	{
 		myCardFactory = aCardFactory;
+
+		myLuaState = luaL_newstate();
+
+		lua_atpanic(myLuaState, lua_panic);
+
+		isolated_luaopen_base(myLuaState);
+		isolated_luaopen_debug(myLuaState);
+		isolated_luaopen_io(myLuaState);
+		isolated_luaopen_math(myLuaState);
+		isolated_luaopen_os(myLuaState);
+		isolated_luaopen_string(myLuaState);
+		isolated_luaopen_table(myLuaState);
+
+		luaopen_resources(myLuaState);
+		luaopen_cardgame(myLuaState);
+
+		lua_setgame(myLuaState, this);
 
 		//for (size_t i = 0; i < aPlayerCount; i++)
 		//{
@@ -42,6 +88,12 @@ namespace cardgame
 	{
 		bool succeeded = true;
 
+		if (myLuaState != nullptr)
+		{
+			lua_close(myLuaState);
+			myLuaState = nullptr;
+		}
+
 		return succeeded;
 	}
 
@@ -56,6 +108,8 @@ namespace cardgame
 		case COMMAND_SUBMIT_LOCATIONS: result = Do(aCommand.Command.SubmitLocations, outResult ? &outResult->SubmitLocations : nullptr); break;
 		case COMMAND_SUBMIT_AMOUNT: result = Do(aCommand.Command.SubmitAmount, outResult ? &outResult->SubmitAmount : nullptr); break;
 		case COMMAND_SUBMIT_OPTION: result = Do(aCommand.Command.SubmitOption, outResult ? &outResult->SubmitOption : nullptr); break;
+
+		case COMMAND_RUN_SCRIPT: result = Do(aCommand.Command.RunScript, outResult ? &outResult->RunScript : nullptr); break;
 
 		case COMMAND_PLAY: result = Do(aCommand.Command.Play, outResult ? &outResult->Play : nullptr); break;
 		case COMMAND_MOVE_CARD: result = Do(aCommand.Command.MoveCard, outResult ? &outResult->MoveCard : nullptr); break;
@@ -267,13 +321,18 @@ namespace cardgame
 
 	void Game::Update()
 	{
+		++myUpdateRecursionCount;
+
 		bool anyAction = true;
-		size_t loopCount = 0;
 		std::vector<CardID> cards;
 
 		while (anyAction)
 		{
 			myEventManager.DispatchEvents();
+			if (myLuaState != nullptr)
+			{
+				lua_callgameevents(myLuaState);
+			}
 
 			{
 				cards.clear();
@@ -294,14 +353,14 @@ namespace cardgame
 
 				anyAction |= card.Update();
 			}
-			++loopCount;
+			++myUpdateLoopCount;
 
 			if (not anyAction)
 			{
 				anyAction |= RemoveDeadPlayers();
 			}
 
-			if (loopCount > 1024)
+			if (myUpdateLoopCount > 1024)
 			{
 				//TODO: Log probably infinite loop!
 				if (not RemoveDeadPlayers()) // Continue looping for as long as players are dying.
@@ -314,6 +373,14 @@ namespace cardgame
 		for (const std::unique_ptr<Card>& card : std::views::values(myCards))
 		{
 			card->ResetLocks();
+		}
+
+		// Only reset myUpdateLoopCount when myUpdateRecursionCount is 0.
+		// This prevents infinite loops occuring if PushCommand (which calls Update) is called from inside Card::Update().
+		--myUpdateRecursionCount;
+		if (myUpdateRecursionCount == 0)
+		{
+			myUpdateLoopCount = 0;
 		}
 	}
 
@@ -362,15 +429,18 @@ namespace cardgame
 
 	CardID Game::CreateCardID() noexcept
 	{
-		return myNextCardID++;
+		++myNextCardID.Handle;
+		return myNextCardID;
 	}
 	LocationID Game::CreateLocationID() noexcept
 	{
-		return myNextLocationID++;
+		++myNextLocationID.Handle;
+		return myNextLocationID;
 	}
 	PlayerID Game::CreatePlayerID() noexcept
 	{
-		return myNextPlayerID++;
+		++myNextPlayerID.Handle;
+		return myNextPlayerID;
 	}
 
 	bool Game::PushTask(Task* aTask)
@@ -594,6 +664,32 @@ namespace cardgame
 		return false;
 	}
 
+	bool Game::Do(RunScriptCommand aCommand, RunScriptCommand::Result* outResult)
+	{
+		if (myLuaState == nullptr)
+		{
+			return false;
+		}
+
+		const ScriptResource* script = assets::AssetManager::GetRegistry<ScriptResource>().Get(aCommand.ResourceID);
+		if (script == nullptr)
+		{
+			return false;
+		}
+
+		// Even if failed, will still change state.
+		const bool error = luaL_dostring(myLuaState, script->String.c_str());
+
+		if (outResult != nullptr)
+		{
+			*outResult = RunScriptCommand::Result{
+				.Error = error
+			};
+		}
+
+		return true;
+	}
+
 	bool Game::Do(PlayCommand aCommand, PlayCommand::Result* outResult)
 	{
 		Card* card;
@@ -657,8 +753,8 @@ namespace cardgame
 		myEventManager.Push(
 			EVENT_CARD_PLAYED,
 			EventCardPlayed{
-				.Card = aCommand.Card,
-				.Cost = cost,
+				.Card = card->GetID(),
+				.Player = player->GetID(),
 				.Payed = payed
 			}
 		);
@@ -691,6 +787,22 @@ namespace cardgame
 		card->SetLocation(to->GetID());
 		from->RemoveCard(card->GetID());
 		to->AddCard(card->GetID());
+
+		myEventManager.Push(
+			EVENT_CARD_LEFT,
+			EventCardLeft{
+				.Card = aCommand.Card,
+				.Location = from->GetID()
+			}
+		);
+
+		myEventManager.Push(
+			EVENT_CARD_ENTERED,
+			EventCardEntered{
+				.Card = aCommand.Card,
+				.Location = to->GetID()
+			}
+		);
 
 		myEventManager.Push(
 			EVENT_CARD_MOVED,
@@ -742,6 +854,14 @@ namespace cardgame
 			}
 		);
 
+		myEventManager.Push(
+			EVENT_CARD_ENTERED,
+			EventCardEntered{
+				.Card = id,
+				.Location = location->GetID()
+			}
+		);
+
 		if (outResult != nullptr)
 		{
 			*outResult = CreateCardCommand::Result{
@@ -760,6 +880,8 @@ namespace cardgame
 			return false;
 		}
 
+		const LocationID location = it->second->GetLocation();
+
 		it->second->OnDestroyed();
 
 		myCards.erase(it);
@@ -768,6 +890,14 @@ namespace cardgame
 			EVENT_CARD_REMOVED,
 			EventCardRemoved{
 				.Card = aCommand.Card
+			}
+		);
+
+		myEventManager.Push(
+			EVENT_CARD_LEFT,
+			EventCardLeft{
+				.Card = aCommand.Card,
+				.Location = location
 			}
 		);
 
@@ -984,7 +1114,7 @@ namespace cardgame
 			myEventManager.Push(
 				EVENT_TURN_END,
 				EventTurnEnd{
-					.Owner = aCommand.Player
+					.Player = aCommand.Player
 				}
 			);
 
@@ -994,7 +1124,7 @@ namespace cardgame
 				myEventManager.Push(
 					EVENT_TURN_BEGIN,
 					EventTurnBegin{
-						.Owner = GetTurnPlayer()->GetID()
+						.Player = GetTurnPlayer()->GetID()
 					}
 				);
 			}
@@ -1040,7 +1170,7 @@ namespace cardgame
 		myEventManager.Push(
 			EVENT_TURN_BEGIN,
 			EventTurnBegin{
-				.Owner = GetTurnPlayer()->GetID()
+				.Player = GetTurnPlayer()->GetID()
 			}
 		);
 
@@ -1065,7 +1195,7 @@ namespace cardgame
 		myEventManager.Push(
 			EVENT_TURN_END,
 			EventTurnEnd{
-				.Owner = GetTurnPlayer()->GetID()
+				.Player = GetTurnPlayer()->GetID()
 			}
 		);
 
@@ -1074,7 +1204,7 @@ namespace cardgame
 		myEventManager.Push(
 			EVENT_TURN_BEGIN,
 			EventTurnBegin{
-				.Owner = GetTurnPlayer()->GetID()
+				.Player = GetTurnPlayer()->GetID()
 			}
 		);
 
@@ -1104,9 +1234,9 @@ namespace cardgame
 
 		myEventManager.Push(
 			EVENT_PLAYER_HEALED,
-			EventPlayerDamaged{
+			EventPlayerHealed{
 				.Source = aCommand.Source,
-				.Target = aCommand.Target,
+				.Player = aCommand.Target,
 				.Amount = aCommand.Amount
 			}
 		);
@@ -1115,7 +1245,7 @@ namespace cardgame
 			EVENT_PLAYER_HEALTH_CHANGED,
 			EventPlayerHealthChanged{
 				.Source = aCommand.Source,
-				.Target = aCommand.Target,
+				.Player = aCommand.Target,
 				.Amount = aCommand.Amount
 			}
 		);
@@ -1148,7 +1278,7 @@ namespace cardgame
 			EVENT_PLAYER_DAMAGED,
 			EventPlayerDamaged{
 				.Source = aCommand.Source,
-				.Target = aCommand.Target,
+				.Player = aCommand.Target,
 				.Amount = aCommand.Amount
 			}
 		);
@@ -1157,7 +1287,7 @@ namespace cardgame
 			EVENT_PLAYER_HEALTH_CHANGED,
 			EventPlayerHealthChanged{
 				.Source = aCommand.Source,
-				.Target = aCommand.Target,
+				.Player = aCommand.Target,
 				.Amount = -aCommand.Amount
 			}
 		);
@@ -1189,7 +1319,7 @@ namespace cardgame
 			EVENT_PLAYER_GAINED_RESOURCES,
 			EventPlayerGainedResources{
 				.Source = aCommand.Source,
-				.Target = aCommand.Target,
+				.Player = aCommand.Target,
 				.Amount = aCommand.Amount
 			}
 		);
@@ -1198,7 +1328,7 @@ namespace cardgame
 			EVENT_PLAYER_RESOURCES_CHANGED,
 			EventPlayerResourcesChanged{
 				.Source = aCommand.Source,
-				.Target = aCommand.Target,
+				.Player = aCommand.Target,
 				.Amount = aCommand.Amount
 			}
 		);
@@ -1231,7 +1361,7 @@ namespace cardgame
 			EVENT_PLAYER_LOST_RESOURCES,
 			EventPlayerLostResources{
 				.Source = aCommand.Source,
-				.Target = aCommand.Target,
+				.Player = aCommand.Target,
 				.Amount = aCommand.Amount
 			}
 		);
@@ -1240,7 +1370,7 @@ namespace cardgame
 			EVENT_PLAYER_RESOURCES_CHANGED,
 			EventPlayerResourcesChanged{
 				.Source = aCommand.Source,
-				.Target = aCommand.Target,
+				.Player = aCommand.Target,
 				.Amount = -aCommand.Amount
 			}
 		);

@@ -28,7 +28,7 @@ namespace server
 		myApp(aServerApp)
 	{
 		cardgame::CardFactory factory;
-		shared::RegisterCards(factory);
+		shared::RegisterCards(aServerApp->GetEngine(), factory);
 
 		if (not myGame.Initialize(factory))
 		{
@@ -186,11 +186,12 @@ namespace server
 				server.SendTo(message, server.GetClientRemote(client));
 			}
 
-			AddCardsToDeck(player.GetID(), 10, "CORE_RESOURCE_CARD");
-			AddCardsToDeck(player.GetID(), 10, "CORE_DAMAGE_CARD");
+			AddCardsToDeck(player.GetID(), 12, "CORE_RESOURCE_CARD");
+			AddCardsToDeck(player.GetID(), 8, "CORE_DAMAGE_CARD");
 			AddCardsToDeck(player.GetID(), 4, "CORE_SHIELD_CARD");
 			AddCardsToDeck(player.GetID(), 2, "CORE_DESTROY_CARD");
 			AddCardsToDeck(player.GetID(), 2, "CORE_SACRIFICE_CARD");
+			AddCardsToDeck(player.GetID(), 4, "core:scripted_test");
 		}
 
 		{
@@ -202,6 +203,15 @@ namespace server
 					}
 				}
 			};
+
+			//const cardgame::Command scriptCommand = {
+			//	.Type = cardgame::COMMAND_RUN_SCRIPT,
+			//	.Command = {
+			//		.RunScript = {
+			//			.ResourceID = "core:init"
+			//		}
+			//	}
+			//};
 
 			const cardgame::Command startCommand = {
 				.Type = cardgame::COMMAND_START,
@@ -215,6 +225,10 @@ namespace server
 			{
 				//TODO: Log, failed to seed game.
 			}
+			//if (not PushCommand(scriptCommand))
+			//{
+			//	//TODO: Log, failed to run init script.
+			//}
 			if (not PushCommand(startCommand))
 			{
 				//TODO: Log, failed to start game.
@@ -781,7 +795,7 @@ namespace server
 
 	void GameScene::OnTurnBegin(const cardgame::Game::EventTurnBegin& aData)
 	{
-		const cardgame::Player* player = myGame.GetPlayer(aData.Owner);
+		const cardgame::Player* player = myGame.GetPlayer(aData.Player);
 		if (player == nullptr)
 		{
 			//TODO: Log.

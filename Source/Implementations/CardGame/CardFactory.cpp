@@ -17,7 +17,7 @@ namespace cardgame
 			//TODO: Log
 			return nullptr;
 		}
-		CardConstructor constructor = it->second;
-		return constructor();
+		const _ConstructorEntry& entry = it->second;
+		return entry.Constructor(entry.UserData);
 	}
 }

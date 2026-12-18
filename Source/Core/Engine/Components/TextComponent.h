@@ -27,8 +27,8 @@ public:
 	void SetAlignment(float aAlignment) noexcept;
 	float GetAlignment() const noexcept;
 
-	void SetFont(const assets::FontFile* aFont) noexcept;
-	const assets::FontFile* GetFont() const noexcept;
+	void SetFont(const FontAsset* aFont) noexcept;
+	const FontAsset* GetFont() const noexcept;
 
 	void SetFontSize(float aFontSize) noexcept;
 	float GetFontSize() const noexcept;

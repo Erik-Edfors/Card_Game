@@ -1,11 +1,17 @@
 #pragma once
 #include "RenderLayer.h"
+#include "../Assets/ShaderAsset.h"
+#include "../Assets/FontAsset.h"
+
 #include <vector>
+
 #include <Core/CommonUtilities/Math/Matrix4x4.hpp>
+
 #include <Core/RenderHardwareInterface/Objects/ShaderResource.h>
 #include <Core/RenderHardwareInterface/Objects/Buffers/VertexBuffer.h>
 #include <Core/RenderHardwareInterface/Objects/Buffers/ConstantBuffer.h>
-#include <Core/Assets/FileFormats/Font.h>	// TODO: Remove, this is temporary until a proper storage for fonts is made.
+
+#include <Core/Assets/Registry.hpp>
 
 namespace graphics
 {
@@ -71,8 +77,8 @@ public:
 	void SetAdvancePadding(float aPadding) noexcept;
 	float GetAdvancePadding() const noexcept;
 
-	void SetFont(const assets::FontFile* aFont) noexcept;
-	const assets::FontFile* GetFont() const noexcept;
+	void SetFont(const FontAsset* aFont) noexcept;
+	const FontAsset* GetFont() const noexcept;
 
 	void SetFontSize(float aFontSize) noexcept;
 	float GetFontSize() const noexcept;
@@ -98,7 +104,7 @@ private:
 	mutable TextInstance myInstance;
 
 	CommonUtilities::Matrix4x4f myTransform;
-	const assets::FontFile* myFont;
+	const FontAsset* myFont;
 	std::wstring myText;
 	CommonUtilities::Vector4f myColor;
 	CommonUtilities::Vector4f myBorderColor;
@@ -112,7 +118,7 @@ private:
 class TextRenderLayer : public RenderLayer
 {
 public:
-	TextRenderLayer(assets::ShaderRegistry* aShaderRegistry);
+	TextRenderLayer();
 	~TextRenderLayer() = default;
 
 	void SetRenderTarget(graphics::RenderTarget* aRenderTarget);
@@ -132,7 +138,7 @@ protected:
 	virtual void OnPostRender() override;
 
 private:
-	assets::ShaderRegistry* myShaderRegistry;
+	//assets::Registry<ShaderAsset>* myShaderRegistry;
 
 	CommonUtilities::Matrix4x4<float> myView;
 	CommonUtilities::Matrix4x4<float> myProjection;

@@ -1,4 +1,5 @@
 #pragma once
+#include "Defines.h"
 
 namespace CommonUtilities
 {
@@ -7,7 +8,7 @@ namespace CommonUtilities
 	public:
 		virtual void Capture() = 0;
 		virtual void Release() = 0;
-		virtual size_t GetRefCount() const = 0;
+		virtual CU_NO_DISCARD size_t GetRefCount() const = 0;
 	};
 
 	template<class _Ty>
@@ -34,10 +35,10 @@ namespace CommonUtilities
 
 		virtual void Capture() override;
 		virtual void Release() override;
-		virtual size_t GetRefCount() const override;
+		virtual CU_NO_DISCARD size_t GetRefCount() const override;
 
-		const _Ty& Get() const noexcept;
-		_Ty& Get() noexcept;
+		CU_NO_DISCARD const _Ty& Get() const noexcept;
+		CU_NO_DISCARD _Ty& Get() noexcept;
 
 	private:
 		RefWrapper();

@@ -52,7 +52,13 @@ namespace CommonUtilities
 	class TimeManager;
 }
 
+namespace scriptgraph
+{
+	class Context;
+}
+
 class GraphicsEngine;
+class RegistryManager;
 class Scene;
 class Console;
 class CommandParser;
@@ -83,10 +89,14 @@ public:
 	Console& GetConsole() noexcept;
 	CommandParser& GetCommandParser() noexcept;
 	GraphicsEngine& GetGraphicsEngine() noexcept;
+	scriptgraph::Context& GetScriptGraphContext() noexcept;
+	//RegistryManager& GetRegistryManager() noexcept;
 
 	const Console& GetConsole() const noexcept;
 	const CommandParser& GetCommandParser() const noexcept;
 	const GraphicsEngine& GetGraphicsEngine() const noexcept;
+	const scriptgraph::Context& GetScriptGraphContext() const noexcept;
+	//const RegistryManager& GetRegistryManager() const noexcept;
 	const CommonUtilities::InputManager& GetInputManager() const noexcept;
 	const CommonUtilities::TimeManager& GetTimeManager() const noexcept;
 
@@ -129,6 +139,9 @@ private:
 	std::unique_ptr<CommonUtilities::InputManager> myInputManager;
 
 	std::unique_ptr<GraphicsEngine> myGraphicsEngine;
+	//std::unique_ptr<RegistryManager> myRegistryManager;
+
+	std::unique_ptr<scriptgraph::Context> myScriptGraphContext;
 
 	std::unique_ptr<CommonUtilities::TimeManager> myTimeManager;
 
