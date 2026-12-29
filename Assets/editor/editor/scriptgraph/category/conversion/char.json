@@ -1,0 +1,6 @@
+{
+    "Name": "Char",
+    "Description": "Nodes for converting a Char into other types.",
+    "Color": null,
+    "Parent": "editor:conversion"
+}

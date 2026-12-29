@@ -1,0 +1,6 @@
+{
+    "ID": "PLAY_CARD_COMMAND_NODE",
+    "Name": "Play Card Command",
+    "Description": "Plays a Card if able.",
+    "Category": "editor:cardgame/command"
+}

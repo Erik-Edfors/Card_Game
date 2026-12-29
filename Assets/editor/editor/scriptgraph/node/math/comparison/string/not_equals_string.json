@@ -1,0 +1,6 @@
+{
+    "ID": "NOT_EQUALS_NODE_STRING",
+    "Name": "String Not Equals",
+    "Description": "Checks if two Strings are different.",
+    "Category": "editor:math/comparison/string"
+}

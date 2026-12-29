@@ -1,0 +1,6 @@
+{
+    "ID": "PUSH_LIST_NODE_CHAR",
+    "Name": "Char Push List",
+    "Description": "Adds an element onto the end of the List.",
+    "Category": "editor:list/char"
+}

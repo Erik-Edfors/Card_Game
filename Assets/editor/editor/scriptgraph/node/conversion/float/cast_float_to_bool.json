@@ -1,0 +1,6 @@
+{
+    "ID": "CAST_NODE_FLOAT_TO_BOOL",
+    "Name": "Float to Bool",
+    "Description": "Converts a Float into a Bool",
+    "Category": "editor:conversion/float"
+}

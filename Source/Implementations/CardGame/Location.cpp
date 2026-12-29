@@ -3,11 +3,21 @@
 namespace cardgame
 {
 	Location::Location(LocationID aID) noexcept :
-		myID(aID)
+		myID(aID),
+		myIsDestroyed(false)
 	{
 	}
 	Location::~Location() noexcept
 	{
+	}
+
+	void Location::Destroy() noexcept
+	{
+		myIsDestroyed = true;
+	}
+	bool Location::IsDestroyed() const noexcept
+	{
+		return myIsDestroyed;
 	}
 
 	LocationID Location::GetID() const noexcept

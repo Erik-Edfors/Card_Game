@@ -1,0 +1,6 @@
+{
+    "ID": "POP_LIST_NODE_STRING",
+    "Name": "String Pop List",
+    "Description": "Attempts to remove the last element of the List.",
+    "Category": "editor:list/string"
+}

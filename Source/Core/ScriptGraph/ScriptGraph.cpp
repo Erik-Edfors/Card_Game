@@ -6,8 +6,8 @@
 
 #include <Core/CommonUtilities/Serialization/Serialization.hpp>
 #include <Core/CommonUtilities/Serialization/Serializer.hpp>
-#include <Core/CommonUtilities/Serialization/StreamWrapper.hpp>
-#include <Core/CommonUtilities/Serialization/MemoryWrapper.hpp>
+#include <Core/CommonUtilities/IO/StreamWrapper.hpp>
+#include <Core/CommonUtilities/IO/MemoryWrapper.hpp>
 
 #include <Core/CommonUtilities/UUID.hpp>
 
@@ -85,18 +85,17 @@ namespace scriptgraph
 		}
 	}
 
-	bool ScriptGraph::Load(std::istream& aStream)
+	bool ScriptGraph::Load(CommonUtilities::Reader& aReader)
 	{
 #define LOG_CATEGORY CLASS_CATEGORY"::Load"
 		Reset();
 
 		CommonUtilities::Serializer serializer;
-		CommonUtilities::StreamReader reader(aStream);
 
 		constexpr size_t allocationLimit = 10'485'760;	// 10 MB allocation limit.
 
 		ScriptGraphFile file;
-		if (not serializer.Read(file, reader, allocationLimit))
+		if (not serializer.Read(file, aReader, allocationLimit))
 		{
 			return false;
 		}
@@ -177,10 +176,11 @@ namespace scriptgraph
 		{
 			return false;
 		}
-		return Load(fileStream);
+		CommonUtilities::StreamReader reader(fileStream);
+		return Load(reader);
 	}
 
-	bool ScriptGraph::Save(std::ostream& aStream)
+	bool ScriptGraph::Save(CommonUtilities::Writer& aWriter)
 	{
 		constexpr size_t serializationBufferSize = 10'240;	// 10 KB node serialization limit.
 		std::unique_ptr<char[]> serializationBuffer = std::make_unique<char[]>(serializationBufferSize);
@@ -264,9 +264,7 @@ namespace scriptgraph
 		}
 
 		CommonUtilities::Serializer serializer;
-		CommonUtilities::StreamWriter writer(aStream);
-
-		return serializer.Write(file, writer);
+		return serializer.Write(file, aWriter);
 	}
 	bool ScriptGraph::Save(const std::filesystem::path& aFile)
 	{
@@ -275,12 +273,19 @@ namespace scriptgraph
 		{
 			return false;
 		}
-		return Save(fileStream);
+		CommonUtilities::StreamWriter writer(fileStream);
+		return Save(writer);
 	}
 
 	void ScriptGraph::Reset()
 	{
 		myNodes.clear();
+	}
+
+	void ScriptGraph::SetStackCallback(StackCallback aCallback, const CommonUtilities::Something& aUserData)
+	{
+		myStackCallback = aCallback;
+		myStackCallbackUserData = aUserData;
 	}
 
 	void ScriptGraph::InvokeEvent(Event aEvent, const CommonUtilities::Something& aValue)
@@ -329,6 +334,7 @@ namespace scriptgraph
 			}
 		}
 	}
+
 	size_t ScriptGraph::GetNumNodes() const noexcept
 	{
 		return myNodes.size();
@@ -349,6 +355,28 @@ namespace scriptgraph
 		}
 		return count;
 	}
+
+	size_t ScriptGraph::GetNumPins() const noexcept
+	{
+		return myPins.size();
+	}
+	size_t ScriptGraph::GetPins(Pin** outPins, size_t aStart, size_t aCount)
+	{
+		if (aStart >= myPins.size())
+		{
+			return 0;
+		}
+		const size_t count = std::min(aCount, myPins.size() - aStart);
+
+		auto it = std::next(myPins.begin(), aStart);
+		for (size_t i = 0; i < count; i++)
+		{
+			outPins[i] = it->second.get();
+			it = std::next(it);
+		}
+		return count;
+	}
+
 	Node* ScriptGraph::AddNode(NodeType aType)
 	{
 		// Cannot save more than this in a file without overflow.
@@ -406,9 +434,9 @@ namespace scriptgraph
 		return nodePtr;
 	}
 
-	Pin* ScriptGraph::AddPin(PinType aType, std::string_view aName)
+	Pin* ScriptGraph::AddPin(Node* aNode, PinType aType, std::string_view aName)
 	{
-		std::unique_ptr<Pin> pin = myContext->CreatePin(aType, aName);
+		std::unique_ptr<Pin> pin = myContext->CreatePin(aNode, aType, aName);
 		if (pin == nullptr)
 		{
 			return nullptr;
@@ -424,6 +452,30 @@ namespace scriptgraph
 	bool ScriptGraph::RemovePin(PinId aPinId)
 	{
 		return myPins.erase(aPinId) != 0;
+	}
+	void ScriptGraph::PushStack(const StackContext& aStack) const
+	{
+		if (myStackCallback != nullptr)
+		{
+			StackCallbackData data = {
+				.Operation = STACK_PUSH,
+				.Context = &aStack,
+				.UserData = myStackCallbackUserData
+			};
+			myStackCallback(data);
+		}
+	}
+	void ScriptGraph::PopStack() const
+	{
+		if (myStackCallback != nullptr)
+		{
+			StackCallbackData data = {
+				.Operation = STACK_POP,
+				.Context = nullptr,
+				.UserData = myStackCallbackUserData
+			};
+			myStackCallback(data);
+		}
 	}
 	Pin* ScriptGraph::GetPin(PinId aPinId) noexcept
 	{

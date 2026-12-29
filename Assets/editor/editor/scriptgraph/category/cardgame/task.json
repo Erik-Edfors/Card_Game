@@ -1,0 +1,6 @@
+{
+    "Name": "Task",
+    "Description": "Nodes for prompting the player to select something.",
+    "Color": [ 0.8, 0.8, 0.8 ],
+    "Parent": "editor:cardgame"
+}

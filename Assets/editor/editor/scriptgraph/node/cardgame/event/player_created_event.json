@@ -1,0 +1,6 @@
+{
+    "ID": "PLAYER_CREATED_EVENT_NODE",
+    "Name": "Player Created Event",
+    "Description": "An Event that is called when a Player is created.",
+    "Category": "editor:cardgame/event"
+}

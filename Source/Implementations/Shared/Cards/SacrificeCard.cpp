@@ -41,13 +41,13 @@ namespace shared
 		);
 		mySacrificeTask.AddInvalidTarget(GetID());
 	}
-	bool SacrificeCard::OnEvent(CommonUtilities::StringHash aEvent, const std::any& aData)
+	bool SacrificeCard::OnEvent(CommonUtilities::StringHash aEvent, const CommonUtilities::Something& aData)
 	{
 		switch (aEvent)
 		{
 		case cardgame::Game::EVENT_CARD_PLAYED:
 		{
-			cardgame::Game::EventCardPlayed data = std::any_cast<cardgame::Game::EventCardPlayed>(aData);
+			const cardgame::Game::EventCardPlayed& data = *aData.Get<cardgame::Game::EventCardPlayed>();
 			if (GetID() == data.Card)
 			{
 				mySacrificeTask.Reset();
@@ -136,9 +136,15 @@ namespace shared
 			return cardgame::INVALID_CARD_ID;
 		}
 
+		const size_t numCards = location->GetNumCards();
+		if (numCards == 0)
+		{
+			return cardgame::INVALID_CARD_ID;
+		}
+
 		const cardgame::GenerateUniformRandomIntegerCommand randInt = {
 			.Min = 0,
-			.Max = static_cast<int>(location->GetNumCards()) - 1
+			.Max = static_cast<int>(numCards) - 1
 		};
 		cardgame::GenerateUniformRandomIntegerCommand::Result randIntResult;
 

@@ -44,6 +44,11 @@ premake.api.register {
     default = false
 }
 
+newoption {
+    trigger = "unity",
+    description = "Enable unity build"
+}
+
 
 -- -- The following override makes VS "Show All Files" ON by default.
 -- -- Usually you don't need to do this but generateUser contains a pop and

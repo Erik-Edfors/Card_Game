@@ -11,7 +11,8 @@ namespace shared
 	{
 		aApp;
 
-		assets::IterateAssets("core", assets::AssetManager::GetAssetsPath() / "core/card", &ProcessCardFile);
+		assets::IterateAssets("card", &ProcessCardFile);
+
 		return true;
 	}
 }

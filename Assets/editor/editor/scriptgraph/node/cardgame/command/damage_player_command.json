@@ -1,0 +1,6 @@
+{
+    "ID": "DAMAGE_PLAYER_COMMAND_NODE",
+    "Name": "Damage Player Command",
+    "Description": "Damages a Player.",
+    "Category": "editor:cardgame/command"
+}

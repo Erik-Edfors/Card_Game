@@ -1,0 +1,6 @@
+{
+    "ID": "CONSTANT_NODE_FLOAT",
+    "Name": "Constant Float",
+    "Description": "Outputs a Float",
+    "Category": "editor:constant"
+}

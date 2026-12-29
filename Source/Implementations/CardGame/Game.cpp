@@ -125,7 +125,7 @@ namespace cardgame
 		case COMMAND_DAMAGE_PLAYER: result = Do(aCommand.Command.DamagePlayer, outResult ? &outResult->DamagePlayer : nullptr); break;
 		case COMMAND_ADD_PLAYER_RESOURCES: result = Do(aCommand.Command.AddPlayerResources, outResult ? &outResult->AddPlayerResources : nullptr); break;
 		case COMMAND_REMOVE_PLAYER_RESOURCES: result = Do(aCommand.Command.RemovePlayerResources, outResult ? &outResult->RemovePlayerResources : nullptr); break;
-		case COMMAND_SET_NAME: result = Do(aCommand.Command.SetName, outResult ? &outResult->SetName : nullptr); break;
+		case COMMAND_SET_PLAYER_NAME: result = Do(aCommand.Command.SetPlayerName, outResult ? &outResult->SetPlayerName : nullptr); break;
 		case COMMAND_SET_SEED: result = Do(aCommand.Command.SetSeed, outResult ? &outResult->SetSeed : nullptr); break;
 
 		default:
@@ -140,6 +140,52 @@ namespace cardgame
 		}
 
 		return result;
+	}
+
+	void Game::RemoveDestroyed()
+	{
+		std::erase_if(
+			myCards,
+			[](const auto& aEntry) {
+				return aEntry.second->IsDestroyed();
+			}
+		);
+		std::erase_if(
+			myLocations,
+			[](const auto& aEntry) {
+				return aEntry.second->IsDestroyed();
+			}
+		);
+		std::erase_if(
+			myPlayers,
+			[](const auto& aEntry) {
+				return aEntry.second->IsDestroyed();
+			}
+		);
+
+		std::vector<Player*> players;
+		for (const std::unique_ptr<Player>& player : std::views::values(myPlayers))
+		{
+			players.push_back(player.get());
+		}
+
+		std::sort(
+			players.begin(),
+			players.end(),
+			[](Player* aLHS, Player* aRHS) {
+				return aLHS->GetTurnIndex() < aRHS->GetTurnIndex();
+			}
+		);
+
+		for (TurnIndex index = 0; index < static_cast<TurnIndex>(players.size()); index++)
+		{
+			Player* player = players[index];
+			if (player->GetTurnIndex() == myTurnIndex)
+			{
+				myTurnIndex = index;
+			}
+			players[index]->SetTurnIndex(index);
+		}
 	}
 
 	bool Game::HasTasks() const noexcept
@@ -328,6 +374,17 @@ namespace cardgame
 
 		while (anyAction)
 		{
+			// Loop count is updated first in loop to prevent recursive PushCommand calls.
+			++myUpdateLoopCount;
+			if (myUpdateLoopCount > 1024)
+			{
+				//TODO: Log probably infinite loop!
+				if (not RemoveDeadPlayers()) // Continue looping for as long as players are dying.
+				{
+					break;
+				}
+			}
+
 			myEventManager.DispatchEvents();
 			if (myLuaState != nullptr)
 			{
@@ -353,20 +410,10 @@ namespace cardgame
 
 				anyAction |= card.Update();
 			}
-			++myUpdateLoopCount;
 
 			if (not anyAction)
 			{
 				anyAction |= RemoveDeadPlayers();
-			}
-
-			if (myUpdateLoopCount > 1024)
-			{
-				//TODO: Log probably infinite loop!
-				if (not RemoveDeadPlayers()) // Continue looping for as long as players are dying.
-				{
-					break;
-				}
 			}
 		}
 
@@ -381,6 +428,7 @@ namespace cardgame
 		if (myUpdateRecursionCount == 0)
 		{
 			myUpdateLoopCount = 0;
+			RemoveDestroyed();
 		}
 	}
 
@@ -397,24 +445,18 @@ namespace cardgame
 			}
 		}
 
+		// Sort so lowest health player is last.
+		std::sort(
+			killedPlayers.begin(),
+			killedPlayers.end(),
+			[](Player* aLHS, Player* aRHS) {
+				return aRHS->GetHealth() < aLHS->GetHealth();
+			}
+		);
+
 		while (not killedPlayers.empty())
 		{
-			size_t lowestHealthIndex = 0;
-			for (size_t i = 0; i < killedPlayers.size(); i++)
-			{
-				Player* player = killedPlayers[i];
-				if (player->GetHealth() < lowestHealthIndex)
-				{
-					lowestHealthIndex = i;
-				}
-			}
-
-			Player* lowestHealthPlayer = killedPlayers[lowestHealthIndex];
-
-			if (lowestHealthIndex + 1 != killedPlayers.size())
-			{
-				killedPlayers[lowestHealthIndex] = killedPlayers.back();
-			}
+			Player* lowestHealthPlayer = killedPlayers.back();
 			killedPlayers.pop_back();
 
 			const RemovePlayerCommand removePlayer = {
@@ -441,6 +483,19 @@ namespace cardgame
 	{
 		++myNextPlayerID.Handle;
 		return myNextPlayerID;
+	}
+
+	size_t Game::GetNumNotDestroyedPlayers() const noexcept
+	{
+		size_t count = 0;
+		for (const std::unique_ptr<Player>& player : std::views::values(myPlayers))
+		{
+			if (not player->IsDestroyed())
+			{
+				++count;
+			}
+		}
+		return count;
 	}
 
 	bool Game::PushTask(Task* aTask)
@@ -702,7 +757,7 @@ namespace cardgame
 			card = it->second.get();
 		}
 
-		if (not card->CanBePlayed())
+		if (card->IsDestroyed() || not card->CanBePlayed())
 		{
 			// Card cannot be played currently.
 			return false;
@@ -716,6 +771,12 @@ namespace cardgame
 				return false;
 			}
 			player = it->second.get();
+		}
+
+		if (player->IsDestroyed())
+		{
+			// A destroyed player cannot play cards.
+			return false;
 		}
 
 		const ResourceCount cost = card->GetPlayCost();
@@ -771,7 +832,7 @@ namespace cardgame
 	bool Game::Do(MoveCardCommand aCommand, MoveCardCommand::Result* outResult)
 	{
 		Card* card = FindCard(aCommand.Card);
-		if (card == nullptr)
+		if (card == nullptr || card->IsDestroyed())
 		{
 			return false;
 		}
@@ -779,7 +840,7 @@ namespace cardgame
 		Location* const from = FindLocation(card->GetLocation());
 		Location* const to = FindLocation(aCommand.Location);
 
-		if (from == nullptr || to == nullptr)
+		if (from == nullptr || from->IsDestroyed() || to == nullptr || to->IsDestroyed())
 		{
 			return false;
 		}
@@ -828,7 +889,7 @@ namespace cardgame
 		Player* const owner = FindPlayer(aCommand.Owner);
 		Location* const location = FindLocation(aCommand.Location);
 
-		if (owner == nullptr || location == nullptr)
+		if (owner == nullptr || owner->IsDestroyed() || location == nullptr || location->IsDestroyed())
 		{
 			return false;
 		}
@@ -874,17 +935,19 @@ namespace cardgame
 	bool Game::Do(RemoveCardCommand aCommand, RemoveCardCommand::Result* outResult)
 	{
 		auto it = myCards.find(aCommand.Card);
-
 		if (it == myCards.end())
 		{
 			return false;
 		}
+		Card& card = *it->second;
+		if (card.IsDestroyed())
+		{
+			return false;
+		}
 
-		const LocationID location = it->second->GetLocation();
+		const LocationID locationId = card.GetLocation();
 
-		it->second->OnDestroyed();
-
-		myCards.erase(it);
+		card.Destroy();
 
 		myEventManager.Push(
 			EVENT_CARD_REMOVED,
@@ -897,7 +960,7 @@ namespace cardgame
 			EVENT_CARD_LEFT,
 			EventCardLeft{
 				.Card = aCommand.Card,
-				.Location = location
+				.Location = locationId
 			}
 		);
 
@@ -936,8 +999,13 @@ namespace cardgame
 	bool Game::Do(RemoveLocationCommand aCommand, RemoveLocationCommand::Result* outResult)
 	{
 		auto it = myLocations.find(aCommand.Location);
-
 		if (it == myLocations.end())
+		{
+			return false;
+		}
+
+		Location& location = *it->second;
+		if (location.IsDestroyed())
 		{
 			return false;
 		}
@@ -981,7 +1049,8 @@ namespace cardgame
 			}
 		}
 
-		myLocations.erase(it);
+		// Location needs to be destroyed after cards.
+		location.Destroy();
 
 		myEventManager.Push(
 			EVENT_LOCATION_REMOVED,
@@ -1041,19 +1110,22 @@ namespace cardgame
 	bool Game::Do(RemovePlayerCommand aCommand, RemovePlayerCommand::Result* outResult)
 	{
 		auto it = myPlayers.find(aCommand.Player);
-
 		if (it == myPlayers.end())
 		{
 			return false;
 		}
 
-		Player* player = it->second.get();
+		Player& player = *it->second;
+		if (player.IsDestroyed())
+		{
+			return false;
+		}
 
 		size_t numRemovedCards = 0;
 
 		{
 			RemoveLocationCommand command = {
-				.Location = player->GetHandLocation(),
+				.Location = player.GetHandLocation(),
 				.RemoveCards = true
 			};
 			RemoveLocationCommand::Result result = {};
@@ -1062,7 +1134,7 @@ namespace cardgame
 		}
 		{
 			RemoveLocationCommand command = {
-				.Location = player->GetDeckLocation(),
+				.Location = player.GetDeckLocation(),
 				.RemoveCards = true
 			};
 			RemoveLocationCommand::Result result = {};
@@ -1071,7 +1143,7 @@ namespace cardgame
 		}
 		{
 			RemoveLocationCommand command = {
-				.Location = player->GetPlayLocation(),
+				.Location = player.GetPlayLocation(),
 				.RemoveCards = true
 			};
 			RemoveLocationCommand::Result result = {};
@@ -1080,7 +1152,7 @@ namespace cardgame
 		}
 		{
 			RemoveLocationCommand command = {
-				.Location = player->GetDiscardLocation(),
+				.Location = player.GetDiscardLocation(),
 				.RemoveCards = true
 			};
 			RemoveLocationCommand::Result result = {};
@@ -1088,7 +1160,10 @@ namespace cardgame
 			numRemovedCards += result.NumRemovedCards;
 		}
 
-		const TurnIndex turnIndex = player->GetTurnIndex();
+		// Player should be destroyed after locations and cards.
+		player.Destroy();
+
+		const TurnIndex turnIndex = player.GetTurnIndex();
 		myPlayers.erase(it);
 
 		for (auto& entry : myPlayers)
@@ -1108,8 +1183,18 @@ namespace cardgame
 			}
 		);
 
+		const TurnIndex oldTurnIndex = GetTurnIndex();
+		// Makes sure myTurnIndex is not invalid.
+		if (GetNumPlayers() != 0)
+		{
+			myTurnIndex %= static_cast<TurnIndex>(GetNumPlayers());
+		}
+		else
+		{
+			myTurnIndex = 0;
+		}
 
-		if (turnIndex == GetTurnIndex())
+		if (turnIndex == oldTurnIndex)
 		{
 			myEventManager.Push(
 				EVENT_TURN_END,
@@ -1130,16 +1215,6 @@ namespace cardgame
 			}
 		}
 
-		// Makes sure myTurnIndex is not invalid.
-		if (GetNumPlayers() != 0)
-		{
-			myTurnIndex %= static_cast<TurnIndex>(GetNumPlayers());
-		}
-		else
-		{
-			myTurnIndex = 0;
-		}
-
 		if (outResult != nullptr)
 		{
 			*outResult = RemovePlayerCommand::Result{
@@ -1153,7 +1228,7 @@ namespace cardgame
 	{
 		aCommand;
 
-		if (GetNumPlayers() == 0)
+		if (GetNumNotDestroyedPlayers() == 0)
 		{
 			return false;
 		}
@@ -1187,7 +1262,7 @@ namespace cardgame
 	{
 		aCommand;
 
-		if (GetNumPlayers() == 0)
+		if (GetNumNotDestroyedPlayers() == 0)
 		{
 			return false;
 		}
@@ -1199,7 +1274,16 @@ namespace cardgame
 			}
 		);
 
-		myTurnIndex = (myTurnIndex + 1) % static_cast<TurnIndex>(GetNumPlayers());
+		TurnIndex maxIndex = std::numeric_limits<TurnIndex>::min();
+		for (const std::unique_ptr<Player>& player : std::views::values(myPlayers))
+		{
+			maxIndex = std::max(player->GetTurnIndex(), maxIndex);
+		}
+
+		do
+		{
+			myTurnIndex = (myTurnIndex + 1) % maxIndex;
+		} while (GetTurnPlayer() == nullptr || GetTurnPlayer()->IsDestroyed());
 
 		myEventManager.Push(
 			EVENT_TURN_BEGIN,
@@ -1225,7 +1309,7 @@ namespace cardgame
 		}
 
 		Player* target = FindPlayer(aCommand.Target);
-		if (target == nullptr)
+		if (target == nullptr || target->IsDestroyed())
 		{
 			return false;
 		}
@@ -1267,7 +1351,7 @@ namespace cardgame
 		}
 
 		Player* target = FindPlayer(aCommand.Target);
-		if (target == nullptr)
+		if (target == nullptr || target->IsDestroyed())
 		{
 			return false;
 		}
@@ -1308,7 +1392,7 @@ namespace cardgame
 		}
 
 		Player* target = FindPlayer(aCommand.Target);
-		if (target == nullptr)
+		if (target == nullptr || target->IsDestroyed())
 		{
 			return false;
 		}
@@ -1350,7 +1434,7 @@ namespace cardgame
 		}
 
 		Player* target = FindPlayer(aCommand.Target);
-		if (target == nullptr)
+		if (target == nullptr || target->IsDestroyed())
 		{
 			return false;
 		}
@@ -1384,10 +1468,10 @@ namespace cardgame
 
 		return true;
 	}
-	bool Game::Do(SetNameCommand aCommand, SetNameCommand::Result* outResult)
+	bool Game::Do(SetPlayerNameCommand aCommand, SetPlayerNameCommand::Result* outResult)
 	{
 		Player* player = FindPlayer(aCommand.Player);
-		if (player == nullptr)
+		if (player == nullptr || player->IsDestroyed())
 		{
 			return false;
 		}
@@ -1403,7 +1487,7 @@ namespace cardgame
 
 		if (outResult != nullptr)
 		{
-			*outResult = SetNameCommand::Result{
+			*outResult = SetPlayerNameCommand::Result{
 
 			};
 		}

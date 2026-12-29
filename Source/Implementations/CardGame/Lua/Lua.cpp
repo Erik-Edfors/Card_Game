@@ -45,7 +45,7 @@ namespace cardgame
 		static bool Do(Game& aGame, DamagePlayerCommand aCommand, DamagePlayerCommand::Result* outResult = nullptr) { return GameObject::Do(aGame, aCommand, outResult); };
 		static bool Do(Game& aGame, AddPlayerResourcesCommand aCommand, AddPlayerResourcesCommand::Result* outResult = nullptr) { return GameObject::Do(aGame, aCommand, outResult); };
 		static bool Do(Game& aGame, RemovePlayerResourcesCommand aCommand, RemovePlayerResourcesCommand::Result* outResult = nullptr) { return GameObject::Do(aGame, aCommand, outResult); };
-		static bool Do(Game& aGame, SetNameCommand aCommand, SetNameCommand::Result* outResult = nullptr) { return GameObject::Do(aGame, aCommand, outResult); };
+		static bool Do(Game& aGame, SetPlayerNameCommand aCommand, SetPlayerNameCommand::Result* outResult = nullptr) { return GameObject::Do(aGame, aCommand, outResult); };
 
 		static bool Do(Game& aGame, SetSeedCommand aCommand, SetSeedCommand::Result* outResult = nullptr) { return GameObject::Do(aGame, aCommand, outResult); };
 		static bool Do(Game& aGame, GenerateUniformRandomIntegerCommand aCommand, GenerateUniformRandomIntegerCommand::Result* outResult = nullptr) { return GameObject::Do(aGame, aCommand, outResult); };
@@ -685,7 +685,7 @@ namespace cardgame
 			return 0;
 		}
 
-		SetNameCommand command = {
+		SetPlayerNameCommand command = {
 			.Player = player->GetID(),
 			.Name = {}
 		};
@@ -938,7 +938,7 @@ namespace cardgame
 		}
 	}
 
-	static int lua_pusheventdata(lua_State* aState, CommonUtilities::StringHash aEvent, const std::any& aData)
+	static int lua_pusheventdata(lua_State* aState, CommonUtilities::StringHash aEvent, const CommonUtilities::Something& aData)
 	{
 		lua_newtable(aState);
 
@@ -946,14 +946,14 @@ namespace cardgame
 		{
 		case "EVENT_TASK_FINISHED"_hash:
 		{
-			Game::EventTaskFinished data = std::any_cast<Game::EventTaskFinished>(aData);
+			const Game::EventTaskFinished& data = *aData.Get<Game::EventTaskFinished>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Type));
 			lua_setfield(aState, -2, "type");
 		}
 		break;
 		case "EVENT_CARD_ENTERED"_hash:
 		{
-			Game::EventCardEntered data = std::any_cast<Game::EventCardEntered>(aData);
+			const Game::EventCardEntered& data = *aData.Get<Game::EventCardEntered>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Card.Handle));
 			lua_setfield(aState, -2, "card");
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Location.Handle));
@@ -962,7 +962,7 @@ namespace cardgame
 		break;
 		case "EVENT_CARD_LEFT"_hash:
 		{
-			Game::EventCardLeft data = std::any_cast<Game::EventCardLeft>(aData);
+			const Game::EventCardLeft& data = *aData.Get<Game::EventCardLeft>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Card.Handle));
 			lua_setfield(aState, -2, "card");
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Location.Handle));
@@ -971,7 +971,7 @@ namespace cardgame
 		break;
 		case "EVENT_CARD_MOVED"_hash:
 		{
-			Game::EventCardMoved data = std::any_cast<Game::EventCardMoved>(aData);
+			const Game::EventCardMoved& data = *aData.Get<Game::EventCardMoved>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Card.Handle));
 			lua_setfield(aState, -2, "card");
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.From.Handle));
@@ -982,7 +982,7 @@ namespace cardgame
 		break;
 		case "EVENT_CARD_PLAYED"_hash:
 		{
-			Game::EventCardPlayed data = std::any_cast<Game::EventCardPlayed>(aData);
+			const Game::EventCardPlayed& data = *aData.Get<Game::EventCardPlayed>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Card.Handle));
 			lua_setfield(aState, -2, "card");
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Player.Handle));
@@ -993,7 +993,7 @@ namespace cardgame
 		break;
 		case "EVENT_CARD_CREATED"_hash:
 		{
-			Game::EventCardCreated data = std::any_cast<Game::EventCardCreated>(aData);
+			const Game::EventCardCreated& data = *aData.Get<Game::EventCardCreated>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Card.Handle));
 			lua_setfield(aState, -2, "card");
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Location.Handle));
@@ -1002,56 +1002,56 @@ namespace cardgame
 		break;
 		case "EVENT_CARD_REMOVED"_hash:
 		{
-			Game::EventCardRemoved data = std::any_cast<Game::EventCardRemoved>(aData);
+			const Game::EventCardRemoved& data = *aData.Get<Game::EventCardRemoved>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Card.Handle));
 			lua_setfield(aState, -2, "card");
 		}
 		break;
 		case "EVENT_TURN_BEGIN"_hash:
 		{
-			Game::EventTurnBegin data = std::any_cast<Game::EventTurnBegin>(aData);
+			const Game::EventTurnBegin& data = *aData.Get<Game::EventTurnBegin>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Player.Handle));
 			lua_setfield(aState, -2, "player");
 		}
 		break;
 		case "EVENT_TURN_END"_hash:
 		{
-			Game::EventTurnEnd data = std::any_cast<Game::EventTurnEnd>(aData);
+			const Game::EventTurnEnd& data = *aData.Get<Game::EventTurnEnd>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Player.Handle));
 			lua_setfield(aState, -2, "player");
 		}
 		break;
 		case "EVENT_LOCATION_CREATED"_hash:
 		{
-			Game::EventLocationCreated data = std::any_cast<Game::EventLocationCreated>(aData);
+			const Game::EventLocationCreated& data = *aData.Get<Game::EventLocationCreated>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Location.Handle));
 			lua_setfield(aState, -2, "location");
 		}
 		break;
 		case "EVENT_LOCATION_REMOVED"_hash:
 		{
-			Game::EventLocationRemoved data = std::any_cast<Game::EventLocationRemoved>(aData);
+			const Game::EventLocationRemoved& data = *aData.Get<Game::EventLocationRemoved>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Location.Handle));
 			lua_setfield(aState, -2, "location");
 		}
 		break;
 		case "EVENT_PLAYER_CREATED"_hash:
 		{
-			Game::EventPlayerCreated data = std::any_cast<Game::EventPlayerCreated>(aData);
+			const Game::EventPlayerCreated& data = *aData.Get<Game::EventPlayerCreated>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Player.Handle));
 			lua_setfield(aState, -2, "player");
 		}
 		break;
 		case "EVENT_PLAYER_REMOVED"_hash:
 		{
-			Game::EventPlayerRemoved data = std::any_cast<Game::EventPlayerRemoved>(aData);
+			const Game::EventPlayerRemoved& data = *aData.Get<Game::EventPlayerRemoved>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Player.Handle));
 			lua_setfield(aState, -2, "player");
 		}
 		break;
 		case "EVENT_PLAYER_HEALED"_hash:
 		{
-			Game::EventPlayerHealed data = std::any_cast<Game::EventPlayerHealed>(aData);
+			const Game::EventPlayerHealed& data = *aData.Get<Game::EventPlayerHealed>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Source.Handle));
 			lua_setfield(aState, -2, "source");
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Player.Handle));
@@ -1062,7 +1062,7 @@ namespace cardgame
 		break;
 		case "EVENT_PLAYER_DAMAGED"_hash:
 		{
-			Game::EventPlayerDamaged data = std::any_cast<Game::EventPlayerDamaged>(aData);
+			const Game::EventPlayerDamaged& data = *aData.Get<Game::EventPlayerDamaged>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Source.Handle));
 			lua_setfield(aState, -2, "source");
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Player.Handle));
@@ -1073,7 +1073,7 @@ namespace cardgame
 		break;
 		case "EVENT_PLAYER_HEALTH_CHANGED"_hash:
 		{
-			Game::EventPlayerHealthChanged data = std::any_cast<Game::EventPlayerHealthChanged>(aData);
+			const Game::EventPlayerHealthChanged& data = *aData.Get<Game::EventPlayerHealthChanged>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Source.Handle));
 			lua_setfield(aState, -2, "source");
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Player.Handle));
@@ -1084,14 +1084,14 @@ namespace cardgame
 		break;
 		case "EVENT_PLAYER_NAME_CHANGED"_hash:
 		{
-			Game::EventPlayerNameChanged data = std::any_cast<Game::EventPlayerNameChanged>(aData);
+			const Game::EventPlayerNameChanged& data = *aData.Get<Game::EventPlayerNameChanged>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Player.Handle));
 			lua_setfield(aState, -2, "player");
 		}
 		break;
 		case "EVENT_PLAYER_GAINED_RESOURCES"_hash:
 		{
-			Game::EventPlayerGainedResources data = std::any_cast<Game::EventPlayerGainedResources>(aData);
+			const Game::EventPlayerGainedResources& data = *aData.Get<Game::EventPlayerGainedResources>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Source.Handle));
 			lua_setfield(aState, -2, "source");
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Player.Handle));
@@ -1102,7 +1102,7 @@ namespace cardgame
 		break;
 		case "EVENT_PLAYER_LOST_RESOURCES"_hash:
 		{
-			Game::EventPlayerLostResources data = std::any_cast<Game::EventPlayerLostResources>(aData);
+			const Game::EventPlayerLostResources& data = *aData.Get<Game::EventPlayerLostResources>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Source.Handle));
 			lua_setfield(aState, -2, "source");
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Player.Handle));
@@ -1113,7 +1113,7 @@ namespace cardgame
 		break;
 		case "EVENT_PLAYER_RESOURCES_CHANGED"_hash:
 		{
-			Game::EventPlayerResourcesChanged data = std::any_cast<Game::EventPlayerResourcesChanged>(aData);
+			const Game::EventPlayerResourcesChanged& data = *aData.Get<Game::EventPlayerResourcesChanged>();
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Source.Handle));
 			lua_setfield(aState, -2, "source");
 			lua_pushinteger(aState, static_cast<lua_Integer>(data.Player.Handle));

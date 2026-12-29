@@ -1,0 +1,6 @@
+{
+    "ID": "IS_EMPTY_LIST_NODE_CHAR",
+    "Name": "Char Is List Empty",
+    "Description": "Determines if a List of Chars is empty.",
+    "Category": "editor:list/char"
+}

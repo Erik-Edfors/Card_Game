@@ -1,30 +1,25 @@
 #include "Editor.pch.h"
 #include "CardEditorScene.h"
-#include "ScriptGraph/ScriptGraphEditor.h"
+
+#include <Implementations/ScriptGraphEditor/ScriptGraphEditor.h>
 
 #include <Core/Assets/AssetManager.h>
+#include <Core/Engine/Engine.h>
 #include <Core/GraphicsEngine/Assets/TextureAsset.h>
 #include <Core/RenderHardwareInterface/DX11/Objects/ShaderResource_DX11Impl.h>
 
 #include <Core/imgui/imgui.h>
-#include <Core/imgui-node-editor/imgui_node_editor.h>
 
-namespace nodes = ax::NodeEditor;
+namespace nodeeditor = ax::NodeEditor;
 
 namespace editor
 {
 	CardEditorScene::CardEditorScene(EditorApp* aApp) :
 		myApp(aApp)
 	{
-		std::string settingsPath = "node_editor_settings.json";
-
-		nodes::Config config = {};
-		config.SettingsFile = settingsPath.c_str();
-		myEditorContext = nodes::CreateEditor(&config);
 	}
 	CardEditorScene::~CardEditorScene()
 	{
-		nodes::DestroyEditor(myEditorContext);
 	}
 
 	EditorApp& CardEditorScene::GetApp() const noexcept
@@ -34,17 +29,41 @@ namespace editor
 
 	void CardEditorScene::OnInit()
 	{
-		myScriptGraphEditor = std::make_unique<ScriptGraphEditor>();
-		myScriptGraphEditor->Initialize();
+		myScriptGraph = std::make_unique<scriptgraph::ScriptGraph>(&GetEngine().GetScriptGraphContext());
+		myScriptGraphEditor = std::make_unique<scriptgrapheditor::ScriptGraphEditor>();
+
+		std::string settingsPath = "node_editor_settings.json";
+
+		myScriptGraphEditor->SetScriptGraph(myScriptGraph.get(), true);
 	}
 
 	void CardEditorScene::OnUpdate(float aDeltaTime)
 	{
 		aDeltaTime;
 
-		myScriptGraphEditor->Begin();
+		if (ImGui::Begin("ScriptGraph Editor", NULL, ImGuiWindowFlags_MenuBar))
+		{
+			if (ImGui::BeginMenuBar())
+			{
+				if (ImGui::BeginMenu("File"))
+				{
+					if (ImGui::MenuItem("Open"))
+					{
+						OpenDialog();
+					}
+					if (ImGui::MenuItem("Save"))
+					{
+						SaveDialog();
+					}
+					ImGui::EndMenu();
+				}
 
-		myScriptGraphEditor->End();
+				ImGui::EndMenuBar();
+			}
+
+			myScriptGraphEditor->Update();
+		}
+		ImGui::End();
 
 		//if (ImGui::Begin("Card Editor"))
 		//{
@@ -175,5 +194,81 @@ namespace editor
 		//	}
 		//}
 		//ImGui::End();
+	}
+
+	void CardEditorScene::SaveDialog()
+	{
+		wchar_t filenameBuffer[MAX_PATH] = {};
+
+		OPENFILENAMEW openFileName = {};
+		openFileName.lStructSize = sizeof(openFileName);
+		openFileName.hwndOwner = NULL;
+		openFileName.hInstance = NULL;
+		openFileName.lpstrFilter =
+			L"ScriptGraph Files (.sgf)\0*.sgf\0"
+			L"All Files (*.*)\0*.*\0";
+		openFileName.lpstrCustomFilter = NULL;
+		openFileName.nMaxCustFilter = 0;
+		openFileName.nFilterIndex = 0;
+		openFileName.lpstrFile = filenameBuffer;
+		openFileName.nMaxFile = MAX_PATH;
+		openFileName.lpstrFileTitle = NULL;
+		openFileName.nMaxFileTitle = 0;
+		openFileName.lpstrInitialDir = NULL;
+		openFileName.lpstrTitle = L"Save As";
+		openFileName.Flags = OFN_NOCHANGEDIR | OFN_OVERWRITEPROMPT;
+		openFileName.nFileOffset = 0;
+		openFileName.nFileExtension = 0;
+		openFileName.lpstrDefExt = L"sgf";
+		openFileName.lCustData = NULL;
+		openFileName.lpfnHook = NULL;
+		openFileName.lpTemplateName = NULL;
+
+		if (GetSaveFileNameW(&openFileName))
+		{
+			std::filesystem::path path = openFileName.lpstrFile;
+			myScriptGraph->Save(path);
+
+			path.replace_extension(".meta");
+
+			myScriptGraphEditor->SaveMetaData(path);
+		}
+	}
+	void CardEditorScene::OpenDialog()
+	{
+		wchar_t filenameBuffer[MAX_PATH] = {};
+
+		OPENFILENAMEW openFileName = {};
+		openFileName.lStructSize = sizeof(openFileName);
+		openFileName.hwndOwner = NULL;
+		openFileName.hInstance = NULL;
+		openFileName.lpstrFilter =
+			L"ScriptGraph Files (.sgf)\0*.sgf\0"
+			L"All Files (*.*)\0*.*\0";
+		openFileName.lpstrCustomFilter = NULL;
+		openFileName.nMaxCustFilter = 0;
+		openFileName.nFilterIndex = 0;
+		openFileName.lpstrFile = filenameBuffer;
+		openFileName.nMaxFile = MAX_PATH;
+		openFileName.lpstrFileTitle = NULL;
+		openFileName.nMaxFileTitle = 0;
+		openFileName.lpstrInitialDir = NULL;
+		openFileName.lpstrTitle = L"Open File";
+		openFileName.Flags = OFN_NOCHANGEDIR | OFN_OVERWRITEPROMPT;
+		openFileName.nFileOffset = 0;
+		openFileName.nFileExtension = 0;
+		openFileName.lpstrDefExt = L"sgf";
+		openFileName.lCustData = NULL;
+		openFileName.lpfnHook = NULL;
+		openFileName.lpTemplateName = NULL;
+
+		if (GetOpenFileNameW(&openFileName))
+		{
+			std::filesystem::path path = openFileName.lpstrFile;
+			myScriptGraph->Load(path);
+
+			path.replace_extension(".meta");
+			myScriptGraphEditor->LoadMetaData(path);
+		}
 	}
 }

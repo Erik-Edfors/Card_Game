@@ -1,0 +1,6 @@
+{
+    "ID": "PLAYER_REMOVED_EVENT_NODE",
+    "Name": "Player Removed Event",
+    "Description": "An Event that is called when a Player is removed.",
+    "Category": "editor:cardgame/event"
+}

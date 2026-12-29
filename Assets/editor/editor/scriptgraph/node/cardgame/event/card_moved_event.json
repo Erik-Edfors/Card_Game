@@ -1,0 +1,6 @@
+{
+    "ID": "CARD_MOVED_EVENT_NODE",
+    "Name": "Card Moved Event",
+    "Description": "An Event that is called when a Card moves between two Locations.",
+    "Category": "editor:cardgame/event"
+}

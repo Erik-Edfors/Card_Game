@@ -1,0 +1,6 @@
+{
+    "Name": "String",
+    "Description": "Nodes for comparing Strings.",
+    "Color": null,
+    "Parent": "editor:math/comparison"
+}

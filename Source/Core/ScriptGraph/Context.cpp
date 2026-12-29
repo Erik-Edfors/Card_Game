@@ -35,7 +35,7 @@ namespace scriptgraph
 		node->Initialize(aType, aId);
 		return std::move(node);
 	}
-	std::unique_ptr<Pin> Context::CreatePin(PinType aType, std::string_view aName)
+	std::unique_ptr<Pin> Context::CreatePin(Node* aNode, PinType aType, std::string_view aName)
 	{
 		auto it = myPinConstructors.find(aType);
 		if (it == myPinConstructors.end())
@@ -43,7 +43,7 @@ namespace scriptgraph
 			return nullptr;
 		}
 		std::unique_ptr<Pin> pin = it->second();
-		pin->Initialize(aType, CreatePinId(), aName);
+		pin->Initialize(aNode, aType, CreatePinId(), aName);
 		return std::move(pin);
 	}
 }

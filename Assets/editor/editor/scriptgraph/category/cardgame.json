@@ -1,0 +1,6 @@
+{
+    "Name": "Card Game",
+    "Description": "Nodes for interacting with the Card Game.",
+    "Color": [ 1.0, 0.0, 1.0 ],
+    "Parent": null
+}

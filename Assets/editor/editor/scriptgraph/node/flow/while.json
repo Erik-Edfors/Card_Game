@@ -1,0 +1,6 @@
+{
+    "ID": "WHILE_NODE",
+    "Name": "While",
+    "Description": "Loops for as long as Condition is True, or until Break is called.",
+    "Category": "editor:flow"
+}

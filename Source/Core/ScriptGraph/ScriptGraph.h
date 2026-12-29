@@ -1,6 +1,7 @@
 #pragma once
 #include "Defines.h"
 #include "Context.h"
+#include "Stack.h"
 
 #include <map>
 #include <istream>
@@ -10,6 +11,8 @@
 #include <Core/CommonUtilities/PImpl.hpp>
 #include <Core/CommonUtilities/Something.hpp>
 #include <Core/CommonUtilities/Blackboard.hpp>
+#include <Core/CommonUtilities/IO/Reader.hpp>
+#include <Core/CommonUtilities/IO/Writer.hpp>
 
 /*
 * Requirements:
@@ -55,6 +58,7 @@ namespace scriptgraph
 	class ScriptGraph
 	{
 		friend class Node;
+		friend class Pin;
 	public:
 		using CallbackId = unsigned int;
 		struct EventCallbackData
@@ -65,29 +69,51 @@ namespace scriptgraph
 		};
 		using EventCallback = void(*)(const EventCallbackData& aData);
 
+		enum : unsigned char
+		{
+			STACK_PUSH,
+			STACK_POP
+		};
+		using STACK_OPERATION = unsigned char;
+		struct StackCallbackData
+		{
+			STACK_OPERATION Operation;
+			const StackContext* Context;
+			const CommonUtilities::Something& UserData;
+		};
+		using StackCallback = void(*)(const StackCallbackData& aData);
+
 		ScriptGraph(Context* aContext);
 		~ScriptGraph();
 
 		ScriptGraph(const ScriptGraph&) = delete;
 		ScriptGraph(ScriptGraph&& aScriptGraph) noexcept;
 
-		bool Load(std::istream& aStream);
+		bool Load(CommonUtilities::Reader& aReader);
 		bool Load(const std::filesystem::path& aFile);
 
-		bool Save(std::ostream& aStream);
+		bool Save(CommonUtilities::Writer& aWriter);
 		bool Save(const std::filesystem::path& aFile);
 
 		void Reset();
+
+		void SetStackCallback(StackCallback aCallback, const CommonUtilities::Something& aUserData);
 
 		void InvokeEvent(Event aEvent, const CommonUtilities::Something& aValue = nullptr);
 		CallbackId AddEvent(Event aEvent, EventCallback aCallback, void* aUserData);
 		void RemoveEvent(CallbackId aId);
 
-		// Return the number of nodes.
+		// Return the number of Nodes.
 		size_t GetNumNodes() const noexcept;
 		// Fetches a number of Nodes into a buffer.
 		//   Returns how many Nodes were writter to the buffer.
 		size_t GetNodes(Node** outNodes, size_t aStart, size_t aCount);
+
+		// Return the number of Pins.
+		size_t GetNumPins() const noexcept;
+		// Fetches a number of Pins into a buffer.
+		//   Returns how many Pins were writter to the buffer.
+		size_t GetPins(Pin** outPins, size_t aStart, size_t aCount);
 
 		// Adds a Node.
 		Node* AddNode(NodeType aType);
@@ -118,15 +144,22 @@ namespace scriptgraph
 		Node* AddNode(NodeType aType, NodeId aId);
 
 		// Adds a Pin.
-		Pin* AddPin(PinType aType, std::string_view aName);
+		Pin* AddPin(Node* aNode, PinType aType, std::string_view aName);
 		// Removes a Pin.
 		bool RemovePin(Pin* aPin);
 		// Removes a Pin.
 		bool RemovePin(PinId aPinId);
 
+		void PushStack(const StackContext& aStack) const;
+		void PopStack() const;
+
 		CallbackId myNextCallbackId;
 
 		CommonUtilities::Blackboard myBlackboard;
+
+		StackCallback myStackCallback;
+		CommonUtilities::Something myStackCallbackUserData;
+		StackContext myStackContext;
 
 		Context* myContext;
 		std::map<NodeId, std::unique_ptr<Node>> myNodes;

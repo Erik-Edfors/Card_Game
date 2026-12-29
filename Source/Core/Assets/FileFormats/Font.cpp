@@ -2,7 +2,7 @@
 #include "Font.h"
 #include <Core/Logger/Logger.h>
 #include <fstream>
-#include <Core/CommonUtilities/Serialization/StreamWrapper.hpp>
+#include <Core/CommonUtilities/IO/StreamWrapper.hpp>
 #include <Core/CommonUtilities/Serialization/Serializer.hpp>
 #include <Core/CommonUtilities/Serialization/Serialization.hpp>
 

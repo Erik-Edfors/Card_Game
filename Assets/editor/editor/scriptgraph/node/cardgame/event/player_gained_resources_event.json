@@ -1,0 +1,6 @@
+{
+    "ID": "PLAYER_GAINED_RESOURCES_EVENT_NODE",
+    "Name": "Player Gained Resources Event",
+    "Description": "An Event that is called when a Player gains Resources.",
+    "Category": "editor:cardgame/event"
+}

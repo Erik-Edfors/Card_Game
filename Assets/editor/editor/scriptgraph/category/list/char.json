@@ -1,0 +1,6 @@
+{
+    "Name": "Char",
+    "Description": "Nodes for manupulating Lists of Chars.",
+    "Color": null,
+    "Parent": "editor:list"
+}

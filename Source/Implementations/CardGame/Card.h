@@ -20,6 +20,9 @@ namespace cardgame
 		Card();
 		virtual ~Card();
 
+		void Destroy() noexcept;
+		bool IsDestroyed() const noexcept;
+
 		void Init(Game* aGame, CardID aID, PlayerID aOwner, LocationID aLocation);
 		bool Update();
 		void ResetLocks() noexcept;
@@ -34,14 +37,29 @@ namespace cardgame
 
 		Game& GetGame() const noexcept;
 
+		// Returns true if the card is in its owners Hand.
 		bool IsInHand() const noexcept;
+		// Returns true if the card is in the players Hand.
+		bool IsInHand(PlayerID aPlayer) const noexcept;
+
+		// Returns true if the card is in its owners Play.
 		bool IsInPlay() const noexcept;
+		// Returns true if the card is in the players Play.
+		bool IsInPlay(PlayerID aPlayer) const noexcept;
+
+		// Returns true if the card is in its owners Deck.
 		bool IsInDeck() const noexcept;
+		// Returns true if the card is in the players Deck.
+		bool IsInDeck(PlayerID aPlayer) const noexcept;
+
+		// Returns true if the card is in its owners Discard.
 		bool IsInDiscard() const noexcept;
+		// Returns true if the card is in the players Discard.
+		bool IsInDiscard(PlayerID aPlayer) const noexcept;
 
 	protected:
 		virtual void OnInit() {};
-		virtual bool OnEvent(CommonUtilities::StringHash aEvent, const std::any& aData) = 0;
+		virtual bool OnEvent(CommonUtilities::StringHash aEvent, const CommonUtilities::Something& aData) = 0;
 		virtual void OnDestroyed() {};
 
 		bool RepeatLock(CommonUtilities::StringHash aLock) noexcept;
@@ -55,6 +73,7 @@ namespace cardgame
 
 		Game* myGame;
 		CardID myID;
+		bool myIsDestroyed;
 		LocationID myLocation;
 		PlayerID myOwner;
 		CommonUtilities::EventListener myEventListener;

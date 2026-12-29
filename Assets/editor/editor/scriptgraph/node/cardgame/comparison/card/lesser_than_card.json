@@ -1,0 +1,6 @@
+{
+    "ID": "LESSER_THAN_NODE_CARD",
+    "Name": "Card Lesser Than",
+    "Description": "Compares two Cards and outputs if one is lesser than the other.",
+    "Category": "editor:cardgame/comparison/card"
+}

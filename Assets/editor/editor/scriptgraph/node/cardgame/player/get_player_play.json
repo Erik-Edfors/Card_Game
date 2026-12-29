@@ -1,0 +1,6 @@
+{
+    "ID": "GET_PLAYER_PLAY_NODE",
+    "Name": "Get Player Play",
+    "Description": "Gets a Player's Play Location",
+    "Category": "editor:cardgame/player"
+}

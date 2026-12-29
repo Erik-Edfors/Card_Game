@@ -1,0 +1,6 @@
+{
+    "ID": "CAST_NODE_STRING_TO_FLOAT",
+    "Name": "String to Float",
+    "Description": "Converts a String into a Float",
+    "Category": "editor:conversion/string"
+}

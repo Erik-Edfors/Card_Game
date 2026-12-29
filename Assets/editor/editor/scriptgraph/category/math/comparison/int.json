@@ -1,0 +1,6 @@
+{
+    "Name": "Int",
+    "Description": "Nodes for comparing Ints.",
+    "Color": null,
+    "Parent": "editor:math/comparison"
+}

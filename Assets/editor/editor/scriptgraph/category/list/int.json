@@ -1,0 +1,6 @@
+{
+    "Name": "Int",
+    "Description": "Nodes for manupulating Lists of Ints.",
+    "Color": null,
+    "Parent": "editor:list"
+}

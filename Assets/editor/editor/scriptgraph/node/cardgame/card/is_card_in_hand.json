@@ -1,0 +1,6 @@
+{
+    "ID": "IS_CARD_IN_HAND_NODE",
+    "Name": "Is Card In Hand",
+    "Description": "Gets if the Card is in a Player's Hand Location.",
+    "Category": "editor:cardgame/card"
+}

@@ -1,0 +1,6 @@
+{
+    "ID": "CONSTRUCT_LIST_NODE_FLOAT",
+    "Name": "Float Construct List",
+    "Description": "Creates a List of Floats from inputs.",
+    "Category": "editor:list/float"
+}

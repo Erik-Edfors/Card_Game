@@ -27,7 +27,7 @@ namespace cardgame
 		COMMAND_DAMAGE_PLAYER,
 		COMMAND_ADD_PLAYER_RESOURCES,
 		COMMAND_REMOVE_PLAYER_RESOURCES,
-		COMMAND_SET_NAME,
+		COMMAND_SET_PLAYER_NAME,
 
 		COMMAND_SET_SEED,
 		COMMAND_GENERATE_RANDOM_UNIFORM_INTEGER
@@ -243,7 +243,7 @@ namespace cardgame
 		ResourceCount Amount;
 	};
 
-	struct SetNameCommand
+	struct SetPlayerNameCommand
 	{
 		struct Result
 		{
@@ -301,7 +301,7 @@ namespace cardgame
 			DamagePlayerCommand::Result DamagePlayer;
 			AddPlayerResourcesCommand::Result AddPlayerResources;
 			RemovePlayerResourcesCommand::Result RemovePlayerResources;
-			SetNameCommand::Result SetName;
+			SetPlayerNameCommand::Result SetPlayerName;
 
 			SetSeedCommand::Result SetSeed;
 			GenerateUniformRandomIntegerCommand::Result GenerateUniformRandomInteger;
@@ -332,7 +332,7 @@ namespace cardgame
 			DamagePlayerCommand DamagePlayer;
 			AddPlayerResourcesCommand AddPlayerResources;
 			RemovePlayerResourcesCommand RemovePlayerResources;
-			SetNameCommand SetName;
+			SetPlayerNameCommand SetPlayerName;
 
 			SetSeedCommand SetSeed;
 			GenerateUniformRandomIntegerCommand GenerateUniformRandomInteger;

@@ -1,0 +1,6 @@
+{
+    "ID": "GREATER_THAN_NODE_STRING",
+    "Name": "String Greater Than",
+    "Description": "Checks if one String is after another in alphabetical order.",
+    "Category": "editor:math/comparison/string"
+}

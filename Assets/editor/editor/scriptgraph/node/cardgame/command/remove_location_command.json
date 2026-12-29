@@ -1,0 +1,6 @@
+{
+    "ID": "REMOVE_LOCATION_COMMAND_NODE",
+    "Name": "Remove Location Command",
+    "Description": "Removes a Location.",
+    "Category": "editor:cardgame/command"
+}

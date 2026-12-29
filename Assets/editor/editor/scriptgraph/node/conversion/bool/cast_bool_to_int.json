@@ -1,0 +1,6 @@
+{
+    "ID": "CAST_NODE_BOOL_TO_INT",
+    "Name": "Bool to Int",
+    "Description": "Converts a Bool into an Int",
+    "Category": "editor:conversion/bool"
+}

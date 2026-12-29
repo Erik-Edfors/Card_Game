@@ -4,6 +4,7 @@ namespace cardgame
 {
 	Player::Player(PlayerID aID, LocationID aHand, LocationID aDeck, LocationID aPlay, LocationID aDiscard, TurnIndex aTurnIndex) :
 		myID(aID),
+		myIsDestroyed(false),
 		myHand(aHand),
 		myDeck(aDeck),
 		myPlay(aPlay),
@@ -15,6 +16,15 @@ namespace cardgame
 	}
 	Player::~Player()
 	{
+	}
+
+	void Player::Destroy() noexcept
+	{
+		myIsDestroyed = true;
+	}
+	bool Player::IsDestroyed() const noexcept
+	{
+		return myIsDestroyed;
 	}
 
 	void Player::SetName(std::string_view aName) noexcept

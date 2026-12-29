@@ -11,6 +11,8 @@
 
 #include <Implementations/ScriptGraphNodes/Nodes.h>
 
+#include <Core/CommonUtilities/IO/MemoryWrapper.hpp>
+
 
 namespace shared
 {
@@ -44,6 +46,15 @@ namespace shared
 		return myDesc.c_str();
 	}
 
+	const assets::ResourceID& ScriptedCard::GetScriptGraphResourceId() const noexcept
+	{
+		return myScriptGraphId;
+	}
+	scriptgraph::ScriptGraph* ScriptedCard::GetScriptGraph() const noexcept
+	{
+		return myScriptGraph.get();
+	}
+
 	void ScriptedCard::OnInit()
 	{
 		myScriptGraph = std::make_unique<scriptgraph::ScriptGraph>(myContext);
@@ -55,7 +66,8 @@ namespace shared
 			return;
 		}
 
-		if (not myScriptGraph->Load(scriptGraphAsset->FilePath))
+		CommonUtilities::MemoryReader reader(scriptGraphAsset->Data.get(), scriptGraphAsset->DataSize);
+		if (not myScriptGraph->Load(reader))
 		{
 			//TODO: Log error.
 			return;
@@ -86,72 +98,10 @@ namespace shared
 		BeginListen(cardgame::Game::EVENT_PLAYER_LOST_RESOURCES);
 		BeginListen(cardgame::Game::EVENT_PLAYER_RESOURCES_CHANGED);
 	}
-	bool ScriptedCard::OnEvent(CommonUtilities::StringHash aEvent, const std::any& aData)
+	bool ScriptedCard::OnEvent(CommonUtilities::StringHash aEvent, const CommonUtilities::Something& aData)
 	{
-		switch (aEvent)
-		{
-		case cardgame::Game::EVENT_TASK_FINISHED:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventTaskFinished>(aData));
-			return true;
-		case cardgame::Game::EVENT_CARD_ENTERED:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventCardEntered>(aData));
-			return true;
-		case cardgame::Game::EVENT_CARD_LEFT:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventCardLeft>(aData));
-			return true;
-		case cardgame::Game::EVENT_CARD_MOVED:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventCardMoved>(aData));
-			return true;
-		case cardgame::Game::EVENT_CARD_PLAYED:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventCardPlayed>(aData));
-			return true;
-		case cardgame::Game::EVENT_CARD_CREATED:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventCardCreated>(aData));
-			return true;
-		case cardgame::Game::EVENT_CARD_REMOVED:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventCardRemoved>(aData));
-			return true;
-		case cardgame::Game::EVENT_TURN_BEGIN:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventTurnBegin>(aData));
-			return true;
-		case cardgame::Game::EVENT_TURN_END:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventTurnEnd>(aData));
-			return true;
-		case cardgame::Game::EVENT_LOCATION_CREATED:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventLocationCreated>(aData));
-			return true;
-		case cardgame::Game::EVENT_LOCATION_REMOVED:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventLocationRemoved>(aData));
-			return true;
-		case cardgame::Game::EVENT_PLAYER_CREATED:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventCardCreated>(aData));
-			return true;
-		case cardgame::Game::EVENT_PLAYER_REMOVED:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventPlayerRemoved>(aData));
-			return true;
-		case cardgame::Game::EVENT_PLAYER_HEALED:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventPlayerHealed>(aData));
-			return true;
-		case cardgame::Game::EVENT_PLAYER_DAMAGED:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventPlayerDamaged>(aData));
-			return true;
-		case cardgame::Game::EVENT_PLAYER_HEALTH_CHANGED:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventPlayerHealthChanged>(aData));
-			return true;
-		case cardgame::Game::EVENT_PLAYER_NAME_CHANGED:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventPlayerNameChanged>(aData));
-			return true;
-		case cardgame::Game::EVENT_PLAYER_GAINED_RESOURCES:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventPlayerGainedResources>(aData));
-			return true;
-		case cardgame::Game::EVENT_PLAYER_LOST_RESOURCES:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventPlayerLostResources>(aData));
-			return true;
-		case cardgame::Game::EVENT_PLAYER_RESOURCES_CHANGED:
-			myScriptGraph->InvokeEvent(aEvent, std::any_cast<cardgame::Game::EventPlayerResourcesChanged>(aData));
-			return true;
-		}
+		myScriptGraph->InvokeEvent(aEvent, aData);
 
-		return false;
+		return true;
 	}
 }

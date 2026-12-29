@@ -1,0 +1,6 @@
+{
+    "ID": "GET_PLAYER_DISCARD_NODE",
+    "Name": "Get Player Discard",
+    "Description": "Gets a Player's Discard Location",
+    "Category": "editor:cardgame/player"
+}

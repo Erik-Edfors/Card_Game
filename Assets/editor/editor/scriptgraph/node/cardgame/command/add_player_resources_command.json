@@ -1,0 +1,6 @@
+{
+    "ID": "ADD_PLAYER_RESOURCES_COMMAND_NODE",
+    "Name": "Add Player Resources Command",
+    "Description": "Increases a Player's Resources.",
+    "Category": "editor:cardgame/command"
+}

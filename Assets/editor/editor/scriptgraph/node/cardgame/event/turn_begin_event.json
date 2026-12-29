@@ -1,0 +1,6 @@
+{
+    "ID": "TURN_BEGIN_EVENT_NODE",
+    "Name": "Turn Begin Event",
+    "Description": "An Event that is called at the beginning of a Player's Turn.",
+    "Category": "editor:cardgame/event"
+}

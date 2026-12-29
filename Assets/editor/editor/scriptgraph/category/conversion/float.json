@@ -1,0 +1,6 @@
+{
+    "Name": "Float",
+    "Description": "Nodes for converting a Float into other types.",
+    "Color": null,
+    "Parent": "editor:conversion"
+}

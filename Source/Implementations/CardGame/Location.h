@@ -18,6 +18,9 @@ namespace cardgame
 		Location(LocationID aID) noexcept;
 		~Location() noexcept;
 
+		void Destroy() noexcept;
+		bool IsDestroyed() const noexcept;
+
 		LocationID GetID() const noexcept;
 
 		bool Contains(CardID aID) const noexcept;
@@ -38,6 +41,7 @@ namespace cardgame
 
 	private:
 		LocationID myID;
+		bool myIsDestroyed;
 
 		std::vector<CardID> myCards;
 		std::unordered_map<CardID, size_t> myCardIndices;

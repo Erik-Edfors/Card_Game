@@ -1,0 +1,6 @@
+{
+    "ID": "CARD_CONSTANT_NODE",
+    "Name": "Card Constant",
+    "Description": "Outputs the owning card of this scriptgraph. Otherwise INVALID_CARD_ID.",
+    "Category": "editor:cardgame/constant"
+}

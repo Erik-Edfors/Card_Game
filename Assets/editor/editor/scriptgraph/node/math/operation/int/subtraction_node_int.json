@@ -1,0 +1,6 @@
+{
+    "ID": "SUBTRACTION_NODE_INT",
+    "Name": "Int Subtraction",
+    "Description": "Subtracts one Int by another.",
+    "Category": "editor:math/operation/int"
+}

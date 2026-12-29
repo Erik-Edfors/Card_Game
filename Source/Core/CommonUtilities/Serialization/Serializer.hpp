@@ -3,8 +3,8 @@
 #include "STLTypes.hpp"
 #include <iostream>
 
-#include "Writer.hpp"
-#include "Reader.hpp"
+#include "../IO/Writer.hpp"
+#include "../IO/Reader.hpp"
 
 namespace CommonUtilities
 {

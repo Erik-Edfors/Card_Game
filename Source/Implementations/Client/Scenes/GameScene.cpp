@@ -19,11 +19,14 @@
 #include <Core/Engine/Components/TransformComponent.h>
 #include <Core/Engine/Components/CameraComponent.h>
 #include <Core/Engine/Components/CameraControllerComponent.h>
+#include <Core/Engine/Resources/ScriptGraphResource.h>
 
 #include <Core/GraphicsEngine/GraphicsEngine.h>
 #include <Core/GraphicsEngine/Projection.h>
 #include <Core/GraphicsEngine/RenderLayers/SpriteRenderLayer.h>
 #include <Core/GraphicsEngine/RenderLayers/TextRenderLayer.h>
+
+#include <Core/Assets/AssetManager.h>
 
 #include <Core/RenderHardwareInterface/Window.h>
 
@@ -37,6 +40,9 @@
 
 #include <Implementations/CardGame/Task.h>
 
+#include <Implementations/ScriptGraphEditor/ScriptGraphEditor.h>
+#include <Implementations/Shared/Cards/ScriptedCard.h>
+
 #define FILE_CATEGORY "GameScene.cpp"
 #define CLASS_CATEGORY FILE_CATEGORY"->GameScene"
 
@@ -46,6 +52,7 @@ namespace client
 		myWindow(nullptr),
 		myAspectRatio(1.f),
 		myInspectedCard(cs::INVALID_ENTITY_HANDLE),
+		myScriptGraphEditorCard(cardgame::INVALID_CARD_ID),
 		myInspectionImmunityFrames(0),
 		myApp(aApp),
 		myPlayerID(0),
@@ -444,7 +451,7 @@ namespace client
 
 		const cs::EntityHandle submitButtonHandle = CreateButton(*myApp, *this, L"Submit", OnSubmitClicked, this);
 		cs::ComponentRef<TransformComponent> submitButtonTransform = cs.GetComponent<TransformComponent>(submitButtonHandle);
-		submitButtonTransform->SetTranslation({0.9f, 0.6f, 0.1f});
+		submitButtonTransform->SetTranslation({ 0.9f, 0.6f, 0.1f });
 		mySubmitButton = cs.GetComponent<ButtonComponent>(submitButtonHandle);
 
 		const cs::EntityHandle cancelButtonHandle = CreateButton(*myApp, *this, L"Cancel", OnCancelClicked, this);
@@ -482,6 +489,7 @@ namespace client
 		client.SetMessageCallback<shared::NM_SubmissionResult>(&OnSubmissionResult, this);
 
 		GetEngine().GetCommandParser().AddCommand("game", &OnCmdGame, this);
+		GetEngine().GetCommandParser().AddCommand("debug", &OnCmdDebug, this);
 	}
 	void GameScene::OnExit()
 	{
@@ -492,6 +500,7 @@ namespace client
 		client.SetMessageCallback<shared::NM_SubmissionResult>(nullptr, nullptr);
 
 		GetEngine().GetCommandParser().RemoveCommand("game");
+		GetEngine().GetCommandParser().RemoveCommand("debug");
 	}
 	void GameScene::OnStart()
 	{
@@ -510,6 +519,49 @@ namespace client
 		{
 			GetEngine().ChangeScene<ServerSelectScene>(myApp);
 			return;
+		}
+
+		if (myScriptGraphEditor != nullptr)
+		{
+			if (myInspectedCard != cs::INVALID_ENTITY_HANDLE)
+			{
+				cs::ComponentRef<CardComponent> card = GetComponentSystem().GetComponent<CardComponent>(myInspectedCard);
+				const shared::ScriptedCard* scriptedCard = dynamic_cast<const shared::ScriptedCard*>(card->GetCard());
+				if (scriptedCard != nullptr)
+				{
+					myScriptGraphEditorCard = scriptedCard->GetID();
+				}
+			}
+
+			const shared::ScriptedCard* scriptedCard = dynamic_cast<const shared::ScriptedCard*>(GetGame().GetCard(myScriptGraphEditorCard));
+			if (scriptedCard != nullptr)
+			{
+				if (scriptedCard->GetScriptGraph() != myScriptGraphEditor->GetScriptGraph())
+				{
+					myScriptGraphEditor->SetScriptGraph(scriptedCard->GetScriptGraph(), false);
+					const ScriptGraphResource* scriptGraphResource = assets::AssetManager::GetRegistry<ScriptGraphResource>().Get(scriptedCard->GetScriptGraphResourceId());
+					if (scriptGraphResource != nullptr && not scriptGraphResource->MetaFile.empty())
+					{
+						myScriptGraphEditor->LoadMetaData(scriptGraphResource->MetaFile);
+					}
+				}
+			}
+			else
+			{
+				myScriptGraphEditor->SetScriptGraph(nullptr, false);
+			}
+
+			bool open = true;
+			if (ImGui::Begin("ScriptGraph View", &open))
+			{
+				myScriptGraphEditor->Update();
+			}
+			ImGui::End();
+
+			if (not open)
+			{
+				myScriptGraphEditor = nullptr;
+			}
 		}
 
 		cs::ComponentSystem& system = GetComponentSystem();
@@ -557,13 +609,13 @@ namespace client
 		{
 			switch (event.ID)
 			{
-			case cardgame::Game::EVENT_CARD_CREATED: OnCardCreated(std::any_cast<cardgame::Game::EventCardCreated>(event.Data)); break;
-			case cardgame::Game::EVENT_CARD_REMOVED: OnCardRemoved(std::any_cast<cardgame::Game::EventCardRemoved>(event.Data)); break;
-			case cardgame::Game::EVENT_CARD_MOVED: OnCardMoved(std::any_cast<cardgame::Game::EventCardMoved>(event.Data)); break;
-			case cardgame::Game::EVENT_LOCATION_CREATED: OnLocationCreated(std::any_cast<cardgame::Game::EventLocationCreated>(event.Data)); break;
-			case cardgame::Game::EVENT_LOCATION_REMOVED: OnLocationRemoved(std::any_cast<cardgame::Game::EventLocationRemoved>(event.Data)); break;
-			case cardgame::Game::EVENT_PLAYER_CREATED: OnPlayerCreated(std::any_cast<cardgame::Game::EventPlayerCreated>(event.Data)); break;
-			case cardgame::Game::EVENT_PLAYER_REMOVED: OnPlayerRemoved(std::any_cast<cardgame::Game::EventPlayerRemoved>(event.Data)); break;
+			case cardgame::Game::EVENT_CARD_CREATED: OnCardCreated(*event.Data.Get<cardgame::Game::EventCardCreated>()); break;
+			case cardgame::Game::EVENT_CARD_REMOVED: OnCardRemoved(*event.Data.Get<cardgame::Game::EventCardRemoved>()); break;
+			case cardgame::Game::EVENT_CARD_MOVED: OnCardMoved(*event.Data.Get<cardgame::Game::EventCardMoved>()); break;
+			case cardgame::Game::EVENT_LOCATION_CREATED: OnLocationCreated(*event.Data.Get<cardgame::Game::EventLocationCreated>()); break;
+			case cardgame::Game::EVENT_LOCATION_REMOVED: OnLocationRemoved(*event.Data.Get<cardgame::Game::EventLocationRemoved>()); break;
+			case cardgame::Game::EVENT_PLAYER_CREATED: OnPlayerCreated(*event.Data.Get<cardgame::Game::EventPlayerCreated>()); break;
+			case cardgame::Game::EVENT_PLAYER_REMOVED: OnPlayerRemoved(*event.Data.Get<cardgame::Game::EventPlayerRemoved>()); break;
 			}
 		}
 
@@ -639,6 +691,38 @@ namespace client
 					console.PrintLine(std::format("[{}]: {:#0x}", command.Type, hash));
 				}
 				delete[] commands;
+			}
+			break;
+			default:
+				console.PrintLine(std::format("Unknown argument! {}", arguments[1].GetValue()));
+				break;
+			}
+		}
+	}
+	void GameScene::OnCmdDebug(const CommandParser::CallbackData& aData)
+	{
+		GameScene& scene = *reinterpret_cast<GameScene*>(aData.UserData);
+		Console& console = scene.GetEngine().GetConsole();
+
+		CommonUtilities::ArgsParser parser;
+		parser.Parse(aData.Arguments, aData.NumArguments);
+
+		size_t numArguments, numOptions, numFlags;
+		const CommonUtilities::Argument* arguments;
+		const CommonUtilities::Option* options;
+		const CommonUtilities::Flag* flags;
+
+		parser.GetArguments(&arguments, &numArguments);
+		parser.GetOptions(&options, &numOptions);
+		parser.GetFlags(&flags, &numFlags);
+
+		if (numArguments >= 2)
+		{
+			switch (CommonUtilities::StringHash(arguments[1].GetValue()))
+			{
+			case "scriptgraph"_hash:
+			{
+				scene.myScriptGraphEditor = std::make_unique<scriptgrapheditor::ScriptGraphEditor>();
 			}
 			break;
 			default:

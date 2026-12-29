@@ -1,0 +1,6 @@
+{
+    "ID": "LOCATION_REMOVED_EVENT_NODE",
+    "Name": "Location Removed Event",
+    "Description": "An Event that is called when a Location is removed.",
+    "Category": "editor:cardgame/event"
+}

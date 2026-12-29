@@ -1,0 +1,6 @@
+{
+    "ID": "NOT_EQUALS_NODE_CHAR",
+    "Name": "Char Not Equals",
+    "Description": "Checks if two Chars are different.",
+    "Category": "editor:math/comparison/char"
+}

@@ -37,7 +37,7 @@ namespace shared
 		BeginListen(cardgame::Game::EVENT_TURN_BEGIN);
 	}
 
-	bool ResourceCard::OnEvent(CommonUtilities::StringHash aEvent, const std::any& aData)
+	bool ResourceCard::OnEvent(CommonUtilities::StringHash aEvent, const CommonUtilities::Something& aData)
 	{
 		aData;
 
@@ -45,7 +45,7 @@ namespace shared
 		{
 		case cardgame::Game::EVENT_TURN_BEGIN:
 		{
-			cardgame::Game::EventTurnBegin data = std::any_cast<cardgame::Game::EventTurnBegin>(aData);
+			const cardgame::Game::EventTurnBegin& data = *aData.Get<cardgame::Game::EventTurnBegin>();
 
 			if (data.Player == GetOwner() && IsInPlay() && RepeatLock("TURN_BEGIN"))
 			{

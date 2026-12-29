@@ -46,8 +46,7 @@ namespace nodes
 			{
 				if (not node.myConditionInput->Evaluate(&node.myLooping))
 				{
-					node.myLooping = false;
-					return;
+					break;
 				}
 			}
 		}

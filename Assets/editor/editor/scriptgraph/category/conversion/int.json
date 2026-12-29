@@ -1,0 +1,6 @@
+{
+    "Name": "Int",
+    "Description": "Nodes for converting an Int into other types.",
+    "Color": null,
+    "Parent": "editor:conversion"
+}

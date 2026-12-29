@@ -12,6 +12,9 @@ namespace cardgame
 		Player(PlayerID aID, LocationID aHand, LocationID aDeck, LocationID aPlay, LocationID aDiscard, TurnIndex aTurnIndex);
 		~Player();
 
+		void Destroy() noexcept;
+		bool IsDestroyed() const noexcept;
+
 		void SetName(std::string_view aName) noexcept;
 		const std::string& GetName() const noexcept;
 
@@ -36,6 +39,7 @@ namespace cardgame
 		PlayerID myID;
 
 		std::string myName;
+		bool myIsDestroyed;
 
 		LocationID myHand;
 		LocationID myDeck;

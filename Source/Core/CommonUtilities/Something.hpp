@@ -13,10 +13,10 @@ namespace CommonUtilities
 		Something(Something&& aHolder) noexcept;
 
 		template<class _Ty>
-			requires(std::is_copy_assignable_v<_Ty>)
+			requires(std::is_copy_assignable_v<_Ty> && std::is_same_v<_Ty, std::remove_cv_t<std::remove_reference_t<_Ty>>>)
 		Something(const _Ty& aValue) noexcept(std::is_nothrow_copy_assignable_v<_Ty>);
 		template<class _Ty>
-			requires(std::is_move_assignable_v<_Ty>)
+			requires(std::is_move_assignable_v<_Ty> && std::is_same_v<_Ty, std::remove_cv_t<std::remove_reference_t<_Ty>>>)
 		Something(_Ty&& aValue) noexcept(std::is_nothrow_move_assignable_v<_Ty>);
 
 		void Reset();
@@ -63,9 +63,9 @@ namespace CommonUtilities
 		static void Copy(const void* aFrom, void* aTo);
 
 		template<class _Ty>
-		void AllocateData(const _Ty& aValue);
+		void CopyAllocateData(const _Ty& aValue);
 		template<class _Ty>
-		void AllocateData(_Ty&& aValue);
+		void MoveAllocateData(_Ty&& aValue);
 		void ReleaseData();
 
 		void CopyAssignData(_Data* aData);
@@ -102,18 +102,18 @@ namespace CommonUtilities
 	}
 
 	template<class _Ty>
-		requires(std::is_copy_assignable_v<_Ty>)
+		requires(std::is_copy_assignable_v<_Ty> && std::is_same_v<_Ty, std::remove_cv_t<std::remove_reference_t<_Ty>>>)
 	inline Something::Something(const _Ty& aValue) noexcept(std::is_nothrow_copy_assignable_v<_Ty>) :
 		myData(nullptr)
 	{
-		AllocateData<_Ty>(aValue);
+		CopyAllocateData<_Ty>(aValue);
 	}
 	template<class _Ty>
-		requires(std::is_move_assignable_v<_Ty>)
+		requires(std::is_move_assignable_v<_Ty> && std::is_same_v<_Ty, std::remove_cv_t<std::remove_reference_t<_Ty>>>)
 	inline Something::Something(_Ty&& aValue) noexcept(std::is_nothrow_move_assignable_v<_Ty>) :
 		myData(nullptr)
 	{
-		AllocateData<_Ty>(std::move(aValue));
+		MoveAllocateData<_Ty>(std::move(aValue));
 	}
 
 	inline void Something::Reset()
@@ -197,7 +197,7 @@ namespace CommonUtilities
 	inline Something& Something::operator=(const _Ty& aValue)
 	{
 		Reset();
-		AllocateData<_Ty>(aValue);
+		CopyAllocateData<_Ty>(aValue);
 		return *this;
 	}
 	template<class _Ty>
@@ -205,7 +205,7 @@ namespace CommonUtilities
 	inline Something& Something::operator=(_Ty&& aValue)
 	{
 		Reset();
-		AllocateData<_Ty>(std::move(aValue));
+		MoveAllocateData<_Ty>(std::move(aValue));
 		return *this;
 	}
 
@@ -225,7 +225,7 @@ namespace CommonUtilities
 	}
 
 	template<class _Ty>
-	inline void Something::AllocateData(const _Ty& aValue)
+	inline void Something::CopyAllocateData(const _Ty& aValue)
 	{
 		constexpr size_t dataSize = sizeof(_Data) + sizeof(_Ty);
 		myData = reinterpret_cast<_Data*>(malloc(dataSize));
@@ -236,7 +236,7 @@ namespace CommonUtilities
 		new (GetValue(myData)) _Ty(aValue);
 	}
 	template<class _Ty>
-	inline void Something::AllocateData(_Ty&& aValue)
+	inline void Something::MoveAllocateData(_Ty&& aValue)
 	{
 		constexpr size_t dataSize = sizeof(_Data) + sizeof(_Ty);
 		myData = reinterpret_cast<_Data*>(malloc(dataSize));

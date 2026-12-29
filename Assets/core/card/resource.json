@@ -1,0 +1,6 @@
+{
+    "Name": "Resource",
+    "Description": "At the beginning of Your Turn: Add 1 RP.",
+    "Cost": 0,
+    "ScriptGraph": "core:card/resource"
+}

@@ -110,21 +110,21 @@ namespace server
 			return false;
 		}
 
-		static const char* const iniFilename = "server_imgui.ini";
-		ImGui::GetIO().IniFilename = iniFilename;
+		if (not shared::Initialize(*this))
+		{
+			LOG_ERROR(LOG_CATEGORY, "Failed to initialize Shared library!");
+			return false;
+		}
 
 		if (not myServer->Initialize())
 		{
 			LOG_ERROR(LOG_CATEGORY, "Failed to initialize NetworkManager!");
 			return false;
 		}
-		//myServer->SetAllowingConnections(true);	// TODO: Only allow when game is ready.
 
-		if (not shared::Initialize(*this))
-		{
-			LOG_ERROR(LOG_CATEGORY, "Failed to initialize Shared library!");
-			return false;
-		}
+		static const char* const iniFilename = "server_imgui.ini";
+		ImGui::GetIO().IniFilename = iniFilename;
+
 
 		myEngine->GetCommandParser().AddCommand(
 			"ping",

@@ -1,0 +1,6 @@
+{
+    "ID": "SIZE_LIST_NODE_BOOL",
+    "Name": "Bool List Size",
+    "Description": "Gets the size of a List of Bools.",
+    "Category": "editor:list/bool"
+}

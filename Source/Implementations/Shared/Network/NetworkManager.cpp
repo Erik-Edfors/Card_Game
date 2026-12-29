@@ -2,7 +2,7 @@
 #include "NetworkManager.h"
 #include "Messages.h"
 
-#include <Core/CommonUtilities/Serialization/MemoryWrapper.hpp>
+#include <Core/CommonUtilities/IO/MemoryWrapper.hpp>
 
 #define FILE_CATEGORY "NetworkManager.cpp"
 #define CLASS_CATEGORY FILE_CATEGORY"->NetworkManager"

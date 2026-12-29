@@ -1,0 +1,6 @@
+{
+    "ID": "EQUALS_NODE_BOOL",
+    "Name": "Bool Equals",
+    "Description": "Checks if two Bools are the same.",
+    "Category": "editor:math/comparison/bool"
+}

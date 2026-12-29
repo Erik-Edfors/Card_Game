@@ -1,0 +1,6 @@
+{
+    "Name": "Destroy",
+    "Description": "Cost: 3 RP.\n\nWhen Played: Destroy Target Card.",
+    "Cost": 2,
+    "ScriptGraph": "core:card/destroy"
+}

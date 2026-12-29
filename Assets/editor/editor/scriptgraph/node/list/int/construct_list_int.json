@@ -1,0 +1,6 @@
+{
+    "ID": "CONSTRUCT_LIST_NODE_INT",
+    "Name": "Int Construct List",
+    "Description": "Creates a List of Ints from inputs.",
+    "Category": "editor:list/int"
+}

@@ -1,0 +1,6 @@
+{
+    "Name": "Shield",
+    "Description": "Cost: 1 RP.\n\nWhen you take Damage: Heal an equal amount and Discard this Card.",
+    "Cost": 1,
+    "ScriptGraph": "core:card/shield"
+}

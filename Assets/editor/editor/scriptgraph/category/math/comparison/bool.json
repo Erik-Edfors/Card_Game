@@ -1,0 +1,6 @@
+{
+    "Name": "Bool",
+    "Description": "Nodes for comparing Bools.",
+    "Color": null,
+    "Parent": "editor:math/comparison"
+}

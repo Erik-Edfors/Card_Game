@@ -1,0 +1,6 @@
+{
+    "Name": "Constant",
+    "Description": "Nodes that output a Constant Value.",
+    "Color": [ 1.0, 0.25, 0.25 ],
+    "Parent": "editor:cardgame"
+}

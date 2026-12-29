@@ -1,0 +1,6 @@
+{
+    "ID": "CONSTANT_NODE_BOOL",
+    "Name": "Constant Bool",
+    "Description": "Outputs a Bool",
+    "Category": "editor:constant"
+}

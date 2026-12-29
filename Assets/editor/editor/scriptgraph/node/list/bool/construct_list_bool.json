@@ -1,0 +1,6 @@
+{
+    "ID": "CONSTRUCT_LIST_NODE_BOOL",
+    "Name": "Bool Construct List",
+    "Description": "Creates a List of Bools from inputs.",
+    "Category": "editor:list/bool"
+}

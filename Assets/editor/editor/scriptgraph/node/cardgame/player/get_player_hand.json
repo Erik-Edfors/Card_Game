@@ -1,0 +1,6 @@
+{
+    "ID": "GET_PLAYER_HAND_NODE",
+    "Name": "Get Player Hand",
+    "Description": "Gets a Player's Hand Location",
+    "Category": "editor:cardgame/player"
+}

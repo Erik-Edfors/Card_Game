@@ -1,0 +1,6 @@
+{
+    "ID": "REMOVE_PLAYER_COMMAND_NODE",
+    "Name": "Remove Player Command",
+    "Description": "Removes a Player.",
+    "Category": "editor:cardgame/command"
+}

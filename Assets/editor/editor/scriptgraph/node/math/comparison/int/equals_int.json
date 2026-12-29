@@ -1,0 +1,6 @@
+{
+    "ID": "EQUALS_NODE_INT",
+    "Name": "Int Equals",
+    "Description": "Checks if two Ints are the same.",
+    "Category": "editor:math/comparison/int"
+}

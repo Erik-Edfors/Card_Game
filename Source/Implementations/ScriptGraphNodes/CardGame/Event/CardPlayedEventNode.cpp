@@ -12,7 +12,7 @@ namespace nodes
 	}
 	CardPlayedEventNode::~CardPlayedEventNode()
 	{
-		GetScriptGraph()->RemoveEvent(myCallbackId);
+		GetScriptGraph().RemoveEvent(myCallbackId);
 	}
 
 	void CardPlayedEventNode::OnInit()
@@ -22,7 +22,7 @@ namespace nodes
 		myPlayerOut = AddPin<scriptgraph::ValueOutputPin<cardgame::PlayerID>>("Player");
 		myPayedOut = AddPin<scriptgraph::ValueOutputPin<int>>("Payed");
 
-		myCallbackId = GetScriptGraph()->AddEvent(cardgame::Game::EVENT_CARD_PLAYED, &OnEvent, this);
+		myCallbackId = GetScriptGraph().AddEvent(cardgame::Game::EVENT_CARD_PLAYED, &OnEvent, this);
 	}
 
 	void CardPlayedEventNode::OnEvent(const scriptgraph::ScriptGraph::EventCallbackData& aData)

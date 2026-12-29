@@ -1,0 +1,6 @@
+{
+    "ID": "IS_CARD_IN_DECK_NODE",
+    "Name": "Is Card In Deck",
+    "Description": "Gets if the Card is in a Player's Deck Location.",
+    "Category": "editor:cardgame/card"
+}

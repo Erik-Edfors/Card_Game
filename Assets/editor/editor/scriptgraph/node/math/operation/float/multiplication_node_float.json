@@ -1,0 +1,6 @@
+{
+    "ID": "MULTIPLICATION_NODE_FLOAT",
+    "Name": "Float Multiplication",
+    "Description": "Performs multiplication on two Floats.",
+    "Category": "editor:math/operation/float"
+}

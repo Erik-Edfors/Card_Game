@@ -7,7 +7,7 @@ namespace nodes
 {
 	cardgame::Game* CardGameNode::GetGame()
 	{
-		cardgame::Game** gamePtr = GetScriptGraph()->GetBlackboard().Get<cardgame::Game*>("CARD_GAME_PTR");
+		cardgame::Game** gamePtr = GetScriptGraph().GetBlackboard().Get<cardgame::Game*>("CARD_GAME_PTR");
 		if (gamePtr != nullptr)
 		{
 			return *gamePtr;
@@ -22,7 +22,7 @@ namespace nodes
 			return nullptr;
 		}
 
-		const cardgame::CardID* cardIdPtr = GetScriptGraph()->GetBlackboard().Get<cardgame::CardID>("CARD_ID");
+		const cardgame::CardID* cardIdPtr = GetScriptGraph().GetBlackboard().Get<cardgame::CardID>("CARD_ID");
 		if (cardIdPtr == nullptr)
 		{
 			return nullptr;

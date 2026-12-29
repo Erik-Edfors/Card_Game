@@ -1,0 +1,6 @@
+{
+    "Name": "Bool",
+    "Description": "Nodes for performing mathematical operations on Bools.",
+    "Color": null,
+    "Parent": "editor:math/operation"
+}

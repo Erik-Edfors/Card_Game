@@ -1,0 +1,6 @@
+{
+    "ID": "CREATE_PLAYER_COMMAND_NODE",
+    "Name": "Create Player Command",
+    "Description": "Creates a Player.",
+    "Category": "editor:cardgame/command"
+}

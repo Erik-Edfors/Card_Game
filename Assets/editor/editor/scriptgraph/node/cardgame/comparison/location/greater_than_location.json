@@ -1,0 +1,6 @@
+{
+    "ID": "GREATER_THAN_NODE_LOCATION",
+    "Name": "Location Greater Than",
+    "Description": "Compares two Locations and outputs if one is greater than the other.",
+    "Category": "editor:cardgame/comparison/location"
+}

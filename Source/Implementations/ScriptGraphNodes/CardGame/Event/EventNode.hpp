@@ -35,7 +35,7 @@ namespace nodes
 	template<CommonUtilities::StringHash _EventId, class _EventDataTy>
 	EventNode<_EventId, _EventDataTy>::~EventNode()
 	{
-		GetScriptGraph()->RemoveEvent(myCallbackId);
+		GetScriptGraph().RemoveEvent(myCallbackId);
 	}
 
 	template<CommonUtilities::StringHash _EventId, class _EventDataTy>
@@ -43,7 +43,7 @@ namespace nodes
 	{
 		myFlowOut = AddPin<scriptgraph::FlowOutputPin>("Out");
 
-		myCallbackId = GetScriptGraph()->AddEvent(_EventId, &EventCallack, this);
+		myCallbackId = GetScriptGraph().AddEvent(_EventId, &EventCallack, this);
 	}
 
 	template<CommonUtilities::StringHash _EventId, class _EventDataTy>

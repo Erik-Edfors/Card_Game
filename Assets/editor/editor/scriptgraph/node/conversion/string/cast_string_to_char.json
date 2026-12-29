@@ -1,0 +1,6 @@
+{
+    "ID": "CAST_NODE_STRING_TO_CHAR",
+    "Name": "String to Char",
+    "Description": "Converts a String into a Char",
+    "Category": "editor:conversion/string"
+}

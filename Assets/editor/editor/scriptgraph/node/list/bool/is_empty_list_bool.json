@@ -1,0 +1,6 @@
+{
+    "ID": "IS_EMPTY_LIST_NODE_BOOL",
+    "Name": "Bool Is List Empty",
+    "Description": "Determines if a List of Bools is empty.",
+    "Category": "editor:list/bool"
+}

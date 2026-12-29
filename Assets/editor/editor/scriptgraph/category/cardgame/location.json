@@ -1,0 +1,6 @@
+{
+    "Name": "Location",
+    "Description": "Nodes for interacting with Locations.",
+    "Color": [ 0.0, 0.75, 0.75 ],
+    "Parent": "editor:cardgame"
+}

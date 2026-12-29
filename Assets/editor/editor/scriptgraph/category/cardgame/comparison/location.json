@@ -1,0 +1,6 @@
+{
+    "Name": "Location",
+    "Description": "Nodes for comparing Locations.",
+    "Color": null,
+    "Parent": "editor:cardgame/comparison"
+}

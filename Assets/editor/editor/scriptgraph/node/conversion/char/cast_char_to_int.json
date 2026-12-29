@@ -1,0 +1,6 @@
+{
+    "ID": "CAST_NODE_CHAR_TO_INT",
+    "Name": "Char to Int",
+    "Description": "Converts a Char into an Int",
+    "Category": "editor:conversion/char"
+}

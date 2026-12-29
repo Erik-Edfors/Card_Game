@@ -1,0 +1,6 @@
+{
+    "Name": "Event",
+    "Description": "Nodes for catching Events and calling other nodes.",
+    "Color": [ 0.8, 0.8, 0.8 ],
+    "Parent": null
+}

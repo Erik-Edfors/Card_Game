@@ -229,6 +229,33 @@ group("Implementations")
     		scriptGraphNodesDir .. "**.cpp",
     	}
     
+    scriptGraphEditorDir = implementationsDir .. "ScriptGraphEditor/"
+    project("ScriptGraphEditor")
+        location(scriptGraphEditorDir)
+
+        kind("StaticLib")
+        language("C++")
+        cppdialect("C++20")
+
+        links {
+            "Logger",
+            "CommonUtilities",
+            "ScriptGraph",
+            "ScriptGraphNodes",
+            "imgui",
+            "imgui-node-editor"
+        }
+
+        includedirs {
+            scriptGraphEditorDir
+        }
+
+        files {
+    		scriptGraphEditorDir .. "**.h",
+    		scriptGraphEditorDir .. "**.hpp",
+    		scriptGraphEditorDir .. "**.cpp",
+    	}
+
     ClientDir = implementationsDir .. "Client/"
     project("Client")
         location(ClientDir)
@@ -246,6 +273,7 @@ group("Implementations")
             "imgui",
             "CardGame",
             "Networking",
+            "ScriptGraphEditor",
 
             "d3d11.lib",
             "dxguid.lib",
@@ -317,9 +345,7 @@ group("Implementations")
             "CommonUtilities",
             "Logger",
             "CardGame",
-            "Networking",
-            "imgui-node-editor",
-            "ScriptGraphNodes",
+            "ScriptGraphEditor",
 
             "d3d11.lib",
             "dxguid.lib",
@@ -544,6 +570,7 @@ group("Core")
         cppdialect("C++20")
 
         warnings("Off")
+        enableunitybuild("Off")
 
         includedirs {
             imguiDir
@@ -564,6 +591,7 @@ group("Core")
         cppdialect("C++20")
 
         warnings("Off")
+        enableunitybuild("Off")
 
         includedirs {
             imguiNodeEditorDir
@@ -585,6 +613,7 @@ group("Core")
         cppdialect("C++20")
 
         warnings("Off")
+        enableunitybuild("Off")
 
         defines {
             "_CRT_SECURE_NO_WARNINGS"
@@ -613,6 +642,7 @@ group("Core")
         cppdialect("C++20")
         
         warnings("Off")
+        enableunitybuild("Off")
 
         defines {
             "_CRT_SECURE_NO_WARNINGS"

@@ -1,0 +1,6 @@
+{
+    "ID": "CREATE_LOCATION_COMMAND_NODE",
+    "Name": "Create Location Command",
+    "Description": "Creates a Location.",
+    "Category": "editor:cardgame/command"
+}

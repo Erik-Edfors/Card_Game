@@ -1,0 +1,6 @@
+{
+    "ID": "TASK_FINISHED_EVENT_NODE",
+    "Name": "Task Finished Event",
+    "Description": "An Event that is called when a Task is finished.",
+    "Category": "editor:cardgame/event"
+}

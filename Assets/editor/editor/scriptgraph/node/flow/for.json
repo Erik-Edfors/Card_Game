@@ -1,0 +1,6 @@
+{
+    "ID": "FOR_NODE",
+    "Name": "For",
+    "Description": "Loops a set amount of times or until Break is called.",
+    "Category": "editor:flow"
+}

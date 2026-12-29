@@ -1,0 +1,6 @@
+{
+    "ID": "DIVISION_NODE_FLOAT",
+    "Name": "Float Division",
+    "Description": "Divides one Float by another.",
+    "Category": "editor:math/operation/float"
+}

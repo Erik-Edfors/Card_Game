@@ -1,0 +1,6 @@
+{
+    "ID": "EQUALS_NODE_LOCATION",
+    "Name": "Location Equals",
+    "Description": "Compares two Locations and outputs if they are the same.",
+    "Category": "editor:cardgame/comparison/location"
+}

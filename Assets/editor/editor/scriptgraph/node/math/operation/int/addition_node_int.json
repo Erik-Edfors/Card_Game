@@ -1,0 +1,6 @@
+{
+    "ID": "ADDITION_NODE_INT",
+    "Name": "Int Addition",
+    "Description": "Performs addition on two Ints.",
+    "Category": "editor:math/operation/int"
+}

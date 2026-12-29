@@ -1,0 +1,6 @@
+{
+    "ID": "SELECT_CARDS_TASK_NODE",
+    "Name": "Select Cards Task",
+    "Description": "Prompts the Player to select a number of cards.",
+    "Category": "editor:cardgame/task"
+}

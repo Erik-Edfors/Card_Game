@@ -1,0 +1,6 @@
+{
+    "Name": "Roulette",
+    "Description": "When Played: Rolls a d6:\n| 1: You Die.\n| 2-6: You Draw 3 Cards.",
+    "Cost": 0,
+    "ScriptGraph": "core:card/roulette"
+}

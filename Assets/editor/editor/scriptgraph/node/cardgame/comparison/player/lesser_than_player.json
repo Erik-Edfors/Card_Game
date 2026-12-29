@@ -1,0 +1,6 @@
+{
+    "ID": "LESSER_THAN_NODE_PLAYER",
+    "Name": "Player Lesser Than",
+    "Description": "Compares two Players and outputs if one is lesser than the other.",
+    "Category": "editor:cardgame/comparison/player"
+}

@@ -1,0 +1,6 @@
+{
+    "ID": "MOVE_CARD_COMMAND_NODE",
+    "Name": "Move Card Command",
+    "Description": "Moves a Card to a Location.",
+    "Category": "editor:cardgame/command"
+}

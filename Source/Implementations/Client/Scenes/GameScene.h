@@ -16,6 +16,11 @@
 class CameraComponent;
 class SpriteComponent;
 
+namespace scriptgrapheditor
+{
+	class ScriptGraphEditor;
+}
+
 namespace graphics
 {
 	class Window;
@@ -80,6 +85,7 @@ namespace client
 
 	private:
 		static void OnCmdGame(const CommandParser::CallbackData& aData);
+		static void OnCmdDebug(const CommandParser::CallbackData& aData);
 
 		static void OnAssignPlayer(const Client::MessageCallbackData<shared::NM_AssignPlayer>& aData);
 		static void OnCommand(const Client::MessageCallbackData<shared::NM_Command>& aData);
@@ -108,6 +114,9 @@ namespace client
 
 		cs::EntityHandle myInspectedCard;
 		unsigned int myInspectionImmunityFrames;
+
+		cardgame::CardID myScriptGraphEditorCard;
+		std::unique_ptr<scriptgrapheditor::ScriptGraphEditor> myScriptGraphEditor;
 
 		std::unordered_map<cardgame::CardID, cs::ComponentRef<CardComponent>> myCards;
 		std::unordered_map<cardgame::LocationID, cs::ComponentRef<LocationComponent>> myLocations;

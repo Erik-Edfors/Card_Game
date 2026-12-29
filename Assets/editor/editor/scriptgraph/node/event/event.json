@@ -1,0 +1,6 @@
+{
+    "ID": "EVENT_NODE",
+    "Name": "Event",
+    "Description": "An Event that is called whenever the given Event is pushed.",
+    "Category": "editor:event"
+}

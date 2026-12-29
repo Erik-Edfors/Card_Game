@@ -59,14 +59,14 @@ namespace server
 		}
 
 		{
-			cardgame::SetNameCommand setName = {};
+			cardgame::SetPlayerNameCommand setName = {};
 			setName.Player = id;
 			aName.substr(0, sizeof(setName.Name) - 1).copy(setName.Name, sizeof(setName.Name), 0);
 
 			cardgame::Command command = {
-				.Type = cardgame::COMMAND_SET_NAME,
+				.Type = cardgame::COMMAND_SET_PLAYER_NAME,
 				.Command = {
-					.SetName = setName
+					.SetPlayerName = setName
 				}
 			};
 			if (not PushCommand(command))
@@ -186,12 +186,14 @@ namespace server
 				server.SendTo(message, server.GetClientRemote(client));
 			}
 
-			AddCardsToDeck(player.GetID(), 12, "CORE_RESOURCE_CARD");
-			AddCardsToDeck(player.GetID(), 8, "CORE_DAMAGE_CARD");
-			AddCardsToDeck(player.GetID(), 4, "CORE_SHIELD_CARD");
-			AddCardsToDeck(player.GetID(), 2, "CORE_DESTROY_CARD");
+			AddCardsToDeck(player.GetID(), 12, "core:resource");
+			//AddCardsToDeck(player.GetID(), 8, "CORE_DAMAGE_CARD");
+			AddCardsToDeck(player.GetID(), 4, "core:shield");
+			//AddCardsToDeck(player.GetID(), 4, "core:scripted_test");
+			//AddCardsToDeck(player.GetID(), 2, "core:destroy");
 			AddCardsToDeck(player.GetID(), 2, "CORE_SACRIFICE_CARD");
-			AddCardsToDeck(player.GetID(), 4, "core:scripted_test");
+			AddCardsToDeck(player.GetID(), 2, "core:control");
+			AddCardsToDeck(player.GetID(), 5, "core:roulette");
 		}
 
 		{
@@ -247,7 +249,7 @@ namespace server
 		{
 			switch (event.ID)
 			{
-			case cardgame::Game::EVENT_TURN_BEGIN: OnTurnBegin(std::any_cast<cardgame::Game::EventTurnBegin>(event.Data)); break;
+			case cardgame::Game::EVENT_TURN_BEGIN: OnTurnBegin(*event.Data.Get<cardgame::Game::EventTurnBegin>()); break;
 			default:
 				LOG_WARNING(LOG_CATEGORY, "Recieved unprocessed event. Event '{}'.", event.ID);
 				break;

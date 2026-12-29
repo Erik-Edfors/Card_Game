@@ -1,0 +1,6 @@
+{
+    "ID": "TURN_END_EVENT_NODE",
+    "Name": "Turn End Event",
+    "Description": "An Event that is called at the end of a Player's Turn.",
+    "Category": "editor:cardgame/event"
+}

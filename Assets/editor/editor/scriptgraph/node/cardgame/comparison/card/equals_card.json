@@ -1,0 +1,6 @@
+{
+    "ID": "EQUALS_NODE_CARD",
+    "Name": "Card Equals",
+    "Description": "Compares two Cards and outputs if they are the same.",
+    "Category": "editor:cardgame/comparison/card"
+}

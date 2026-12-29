@@ -16,6 +16,6 @@ namespace shared
 
 	protected:
 		virtual void OnInit() override;
-		virtual bool OnEvent(CommonUtilities::StringHash aEvent, const std::any& aData) override;
+		virtual bool OnEvent(CommonUtilities::StringHash aEvent, const CommonUtilities::Something& aData) override;
 	};
 }

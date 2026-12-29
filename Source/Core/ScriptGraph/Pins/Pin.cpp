@@ -1,5 +1,7 @@
 #include "ScriptGraph.pch.h"
 #include "Pin.h"
+#include "Node.h"
+#include "ScriptGraph.h"
 
 namespace scriptgraph
 {
@@ -24,9 +26,28 @@ namespace scriptgraph
 	{
 		return myId;
 	}
-	void Pin::Initialize(PinType aType, PinId aId, std::string_view aName) noexcept
+	Node& Pin::GetNode() const noexcept
+	{
+		return *myNode;
+	}
+	ScriptGraph& Pin::GetScriptGraph() const noexcept
+	{
+		return GetNode().GetScriptGraph();
+	}
+
+	void Pin::PushStack(const StackContext& aStackContext) const
+	{
+		GetScriptGraph().PushStack(aStackContext);
+	}
+	void Pin::PopStack() const
+	{
+		GetScriptGraph().PopStack();
+	}
+
+	void Pin::Initialize(Node* aNode, PinType aType, PinId aId, std::string_view aName) noexcept
 	{
 		myName = aName;
+		myNode = aNode;
 		myId = aId;
 		myType = aType;
 	}

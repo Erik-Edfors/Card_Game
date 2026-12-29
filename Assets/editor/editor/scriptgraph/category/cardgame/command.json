@@ -1,0 +1,6 @@
+{
+    "Name": "Command",
+    "Description": "Nodes for manipulating the Card Game.",
+    "Color": [ 0.0, 0.5, 0.75 ],
+    "Parent": "editor:cardgame"
+}

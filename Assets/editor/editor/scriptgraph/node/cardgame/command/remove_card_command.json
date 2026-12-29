@@ -1,0 +1,6 @@
+{
+    "ID": "REMOVE_CARD_COMMAND_NODE",
+    "Name": "Remove Card Command",
+    "Description": "Removes a Card.",
+    "Category": "editor:cardgame/command"
+}

@@ -1,0 +1,6 @@
+{
+    "Name": "Debug",
+    "Description": "For debugging the Script Graph.",
+    "Color": [ 0.25, 1.0, 0.25 ],
+    "Parent": null
+}

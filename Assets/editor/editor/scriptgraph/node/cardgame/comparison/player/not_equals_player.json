@@ -1,0 +1,6 @@
+{
+    "ID": "NOT_EQUALS_NODE_PLAYER",
+    "Name": "Player Not Equals",
+    "Description": "Compares two Players and outputs if they are not the same.",
+    "Category": "editor:cardgame/comparison/player"
+}

@@ -28,7 +28,7 @@ namespace cardgame
 		static bool Do(Game& aGame, DamagePlayerCommand aCommand, DamagePlayerCommand::Result* outResult = nullptr);
 		static bool Do(Game& aGame, AddPlayerResourcesCommand aCommand, AddPlayerResourcesCommand::Result* outResult = nullptr);
 		static bool Do(Game& aGame, RemovePlayerResourcesCommand aCommand, RemovePlayerResourcesCommand::Result* outResult = nullptr);
-		static bool Do(Game& aGame, SetNameCommand aCommand, SetNameCommand::Result* outResult = nullptr);
+		static bool Do(Game& aGame, SetPlayerNameCommand aCommand, SetPlayerNameCommand::Result* outResult = nullptr);
 
 		static bool Do(Game& aGame, SetSeedCommand aCommand, SetSeedCommand::Result* outResult = nullptr);
 		static bool Do(Game& aGame, GenerateUniformRandomIntegerCommand aCommand, GenerateUniformRandomIntegerCommand::Result* outResult = nullptr);

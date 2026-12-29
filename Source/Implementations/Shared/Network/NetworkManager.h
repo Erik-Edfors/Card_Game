@@ -4,7 +4,7 @@
 #include <Core/Networking/Socket.h>
 #include <Core/CommonUtilities/Serialization/Serialization.hpp>
 #include <Core/CommonUtilities/Serialization/Serializer.hpp>
-#include <Core/CommonUtilities/Serialization/MemoryWrapper.hpp>
+#include <Core/CommonUtilities/IO/MemoryWrapper.hpp>
 #include <map>
 #include <unordered_map>
 #include <unordered_set>

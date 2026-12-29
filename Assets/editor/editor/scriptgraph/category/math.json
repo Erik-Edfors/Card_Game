@@ -1,0 +1,6 @@
+{
+    "Name": "Math",
+    "Description": "For performing math.",
+    "Color": [ 1.0, 0.25, 0.25 ],
+    "Parent": null
+}

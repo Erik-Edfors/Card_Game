@@ -1,0 +1,6 @@
+{
+    "Name": "String",
+    "Description": "Nodes for converting a String into other types.",
+    "Color": null,
+    "Parent": "editor:conversion"
+}

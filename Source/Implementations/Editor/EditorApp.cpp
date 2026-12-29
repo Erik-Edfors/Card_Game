@@ -1,16 +1,20 @@
 #include "Editor.pch.h"
-#define WIN32_LEAN_AND_MEAN
-#include <Windows.h>
 #include "EditorApp.h"
 #include "Scenes/CardEditorScene.h"
 
 #include <Implementations/Shared/Shared.h>
+#include <Implementations/ScriptGraphEditor/ScriptGraphEditor.h>
 
 #include <Core/Engine/Engine.h>
 #include <Core/Engine/Console.h>
 #include <Core/Engine/CommandParser.h>
 
 //TEMPORARY:
+#include <Core/Assets/Iteration.h>
+#include <Implementations/ScriptGraphEditor/Resources/FileProcessors.h>
+#include <Implementations/ScriptGraphEditor/Resources/NodeCategoryResource.h>
+#include <Implementations/ScriptGraphEditor/Resources/NodeInfoResource.h>
+
 #include <Core/GraphicsEngine/GraphicsEngine.h>
 #include <Core/GraphicsEngine/Projection.h>
 #include <Core/GraphicsEngine/RenderLayers/SpriteRenderLayer.h>
@@ -32,11 +36,6 @@
 #include <Core/Engine/Components/TextComponent.h>
 
 #include <Core/imgui/imgui.h>
-
-#include <Implementations/Shared/Network/NetworkManager.h>
-#include <Implementations/Shared/Network/Messages.h>
-
-#include <Core/Networking/Networking.h>
 
 #include <Core/CommonUtilities/ArgsParser.hpp>
 
@@ -89,12 +88,6 @@ namespace editor
 		myWindow = aWindow;
 		myEngine = std::make_unique<Engine>();
 
-		if (not networking::Initialize())
-		{
-			LOG_ERROR(LOG_CATEGORY, "Failed to initialize networking!");
-			return false;
-		}
-
 #ifdef _RETAIL
 		constexpr const wchar_t* AssetPath = L"Assets/";
 #else
@@ -108,14 +101,20 @@ namespace editor
 			return false;
 		}
 
-		static const char* const iniFilename = "editor_imgui.ini";
-		ImGui::GetIO().IniFilename = iniFilename;
-
 		if (not shared::Initialize(*this))
 		{
 			LOG_ERROR(LOG_CATEGORY, "Failed to initialize Shared library!");
 			return false;
 		}
+
+		if (not scriptgrapheditor::Initialize(*this))
+		{
+			LOG_ERROR(LOG_CATEGORY, "Failed to initialize ScriptGraphEditor library!");
+			return false;
+		}
+
+		static const char* const iniFilename = "editor_imgui.ini";
+		ImGui::GetIO().IniFilename = iniFilename;
 
 		myEngine->GetGraphicsEngine().SetVSyncEnabled(true);
 
@@ -156,11 +155,6 @@ namespace editor
 		if (not myEngine->Shutdown())
 		{
 			LOG_ERROR(LOG_CATEGORY, "Failed to shutdown Engine.");
-			result = false;
-		}
-		if (not networking::Shutdown())
-		{
-			LOG_ERROR(LOG_CATEGORY, "Failed to shutdown networking.");
 			result = false;
 		}
 		myEngine.reset();

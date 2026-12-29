@@ -4,7 +4,7 @@
 #include "Context.h"
 
 #include <Core/CommonUtilities/Serialization/Serializer.hpp>
-#include <Core/CommonUtilities/Serialization/MemoryWrapper.hpp>
+#include <Core/CommonUtilities/IO/MemoryWrapper.hpp>
 
 namespace scriptgraph
 {
@@ -17,13 +17,10 @@ namespace scriptgraph
 	Node::~Node()
 	{
 		// Pins belong to nodes, but are owned by the scriptgraph. Must be removed from ScriptGraph at destruction.
-		ScriptGraph* scriptGraph = GetScriptGraph();
-		if (scriptGraph != nullptr)
+		ScriptGraph& scriptGraph = GetScriptGraph();
+		for (PinId id : myPins)
 		{
-			for (PinId id : myPins)
-			{
-				scriptGraph->RemovePin(id);
-			}
+			scriptGraph.RemovePin(id);
 		}
 		myPins.clear();
 	}
@@ -41,7 +38,7 @@ namespace scriptgraph
 	}
 	size_t Node::GetPins(Pin** outPins, size_t aStart, size_t aCount)
 	{
-		ScriptGraph* scriptGraph = GetScriptGraph();
+		ScriptGraph& scriptGraph = GetScriptGraph();
 		if (aStart >= myPins.size())
 		{
 			return 0;
@@ -49,16 +46,16 @@ namespace scriptgraph
 		const size_t count = std::min(aCount, myPins.size() - aStart);
 		for (size_t i = 0; i < count; i++)
 		{
-			outPins[i] = scriptGraph->GetPin(myPins[aStart + i]);
+			outPins[i] = scriptGraph.GetPin(myPins[aStart + i]);
 		}
 		return count;
 	}
 	Pin* Node::GetPin(std::string_view aName) const noexcept
 	{
-		ScriptGraph* scriptGraph = GetScriptGraph();
+		ScriptGraph& scriptGraph = GetScriptGraph();
 		for (PinId id : myPins)
 		{
-			Pin* pin = scriptGraph->GetPin(id);
+			Pin* pin = scriptGraph.GetPin(id);
 			if (pin != nullptr && pin->GetName() == aName)
 			{
 				return pin;
@@ -66,18 +63,18 @@ namespace scriptgraph
 		}
 		return nullptr;
 	}
-	ScriptGraph* Node::GetScriptGraph() const noexcept
+	ScriptGraph& Node::GetScriptGraph() const noexcept
 	{
-		return myScriptGraph;
+		return *myScriptGraph;
 	}
-	Context* Node::GetContext() const noexcept
+	Context& Node::GetContext() const noexcept
 	{
-		return myScriptGraph->GetContext();
+		return *myScriptGraph->GetContext();
 	}
 
 	Pin* Node::AddPin(PinType aType, std::string_view aName)
 	{
-		Pin* pin = GetScriptGraph()->AddPin(aType, aName);
+		Pin* pin = GetScriptGraph().AddPin(this, aType, aName);
 		if (pin != nullptr)
 		{
 			myPins.push_back(pin->GetId());
@@ -90,20 +87,19 @@ namespace scriptgraph
 		PinId id = aPin->GetId();
 		size_t count = std::erase_if(
 			myPins,
-			[id](PinId aId)
-			{
+			[id](PinId aId) {
 				return aId == id;
 			}
 		);
 		if (count != 0)
 		{
-			return GetScriptGraph()->RemovePin(id);
+			return GetScriptGraph().RemovePin(id);
 		}
 		return false;
 	}
 	bool Node::RemovePin(std::string_view aName)
 	{
-		ScriptGraph* scriptGraph = GetScriptGraph();
+		ScriptGraph& scriptGraph = GetScriptGraph();
 
 		bool anyRemoved = false;
 
@@ -112,7 +108,7 @@ namespace scriptgraph
 		{
 			PinId id = *it;
 
-			if (scriptGraph->GetPin(id)->GetName() == aName)
+			if (scriptGraph.GetPin(id)->GetName() == aName)
 			{
 				it = myPins.erase(it);
 				anyRemoved = true;
@@ -153,7 +149,7 @@ namespace scriptgraph
 		// NodeData
 		OnSerialize(aWriter, aContext);
 
-		ScriptGraph* scriptGraph = GetScriptGraph();
+		ScriptGraph& scriptGraph = GetScriptGraph();
 
 		// PinCount
 		CommonUtilities::Serializer serializer;
@@ -171,7 +167,7 @@ namespace scriptgraph
 		// Pins
 		for (PinId id : myPins)
 		{
-			Pin* pin = scriptGraph->GetPin(id);
+			Pin* pin = scriptGraph.GetPin(id);
 			CommonUtilities::MemoryWriter bufferedWriter(buffer, bufferSize);
 
 			// Name

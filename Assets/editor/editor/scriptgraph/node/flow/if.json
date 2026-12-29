@@ -1,0 +1,6 @@
+{
+    "ID": "IF_NODE",
+    "Name": "If",
+    "Description": "Changes flow direction dependant on a Bool value.",
+    "Category": "editor:flow"
+}

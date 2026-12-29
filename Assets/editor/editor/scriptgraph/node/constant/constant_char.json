@@ -1,0 +1,6 @@
+{
+    "ID": "CONSTANT_NODE_CHAR",
+    "Name": "Constant Char",
+    "Description": "Outputs a Char",
+    "Category": "editor:constant"
+}

@@ -1,0 +1,6 @@
+{
+    "ID": "CARD_ENTERED_EVENT_NODE",
+    "Name": "Card Entered Event",
+    "Description": "An Event that is called when a Card enters a Location.",
+    "Category": "editor:cardgame/event"
+}

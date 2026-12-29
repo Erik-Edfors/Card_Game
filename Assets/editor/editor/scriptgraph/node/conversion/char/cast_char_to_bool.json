@@ -1,0 +1,6 @@
+{
+    "ID": "CAST_NODE_CHAR_TO_BOOL",
+    "Name": "Char to Bool",
+    "Description": "Converts a Char into a Bool",
+    "Category": "editor:conversion/char"
+}

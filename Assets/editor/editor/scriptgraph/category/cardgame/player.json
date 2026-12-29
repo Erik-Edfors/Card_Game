@@ -1,0 +1,6 @@
+{
+    "Name": "Player",
+    "Description": "Nodes for interacting with Players.",
+    "Color": [ 0.75, 0.0, 0.75 ],
+    "Parent": "editor:cardgame"
+}

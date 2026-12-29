@@ -1,0 +1,6 @@
+{
+    "Name": "String",
+    "Description": "Nodes for manupulating Lists of Strings.",
+    "Color": null,
+    "Parent": "editor:list"
+}

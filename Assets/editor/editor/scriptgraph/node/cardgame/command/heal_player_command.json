@@ -1,0 +1,6 @@
+{
+    "ID": "HEAL_PLAYER_COMMAND_NODE",
+    "Name": "Heal Player Command",
+    "Description": "Heals a Player.",
+    "Category": "editor:cardgame/command"
+}

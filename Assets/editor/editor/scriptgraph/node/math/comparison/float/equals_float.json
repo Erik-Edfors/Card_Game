@@ -1,0 +1,6 @@
+{
+    "ID": "EQUALS_NODE_FLOAT",
+    "Name": "Float Equals",
+    "Description": "Checks if two Floats are the same.",
+    "Category": "editor:math/comparison/float"
+}

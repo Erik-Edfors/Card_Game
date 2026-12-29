@@ -1,0 +1,6 @@
+{
+    "ID": "MODULUS_NODE_FLOAT",
+    "Name": "Float Modulus",
+    "Description": "Gets the remainder of one Float divided by another.",
+    "Category": "editor:math/operation/float"
+}

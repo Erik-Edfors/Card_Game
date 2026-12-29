@@ -1,0 +1,6 @@
+{
+    "ID": "DRAW_CARD_COMMAND_NODE",
+    "Name": "Draw Card Command",
+    "Description": "Draws a random card from the Deck.",
+    "Category": "editor:cardgame/command"
+}

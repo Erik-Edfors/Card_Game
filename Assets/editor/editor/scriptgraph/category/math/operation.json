@@ -1,0 +1,6 @@
+{
+    "Name": "Operation",
+    "Description": "Nodes for performing mathematical operations.",
+    "Color": null,
+    "Parent": "editor:math"
+}

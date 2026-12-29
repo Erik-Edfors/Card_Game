@@ -48,7 +48,7 @@ namespace cardgame
 		virtual bool Do(DamagePlayerCommand aCommand, DamagePlayerCommand::Result* outResult = nullptr) = 0;
 		virtual bool Do(AddPlayerResourcesCommand aCommand, AddPlayerResourcesCommand::Result* outResult = nullptr) = 0;
 		virtual bool Do(RemovePlayerResourcesCommand aCommand, RemovePlayerResourcesCommand::Result* outResult = nullptr) = 0;
-		virtual bool Do(SetNameCommand aCommand, SetNameCommand::Result* outResult = nullptr) = 0;
+		virtual bool Do(SetPlayerNameCommand aCommand, SetPlayerNameCommand::Result* outResult = nullptr) = 0;
 
 		virtual bool Do(SetSeedCommand aCommand, SetSeedCommand::Result* outResult = nullptr) = 0;
 		virtual bool Do(GenerateUniformRandomIntegerCommand aCommand, GenerateUniformRandomIntegerCommand::Result* outResult = nullptr) = 0;
@@ -119,6 +119,7 @@ namespace cardgame
 		bool RetractTask(Task* aTask) override;
 
 		bool PushCommand(const Command& aCommand, Command::Result* outResult = nullptr);
+		void RemoveDestroyed();
 
 		bool HasTasks() const noexcept;
 		const Task* GetTask() const noexcept;
@@ -159,6 +160,8 @@ namespace cardgame
 		LocationID CreateLocationID() noexcept;
 		PlayerID CreatePlayerID() noexcept;
 
+		size_t GetNumNotDestroyedPlayers() const noexcept;
+
 		bool Do(SubmitPlayersCommand aCommand, SubmitPlayersCommand::Result* outResult = nullptr) override;
 		bool Do(SubmitCardsCommand aCommand, SubmitCardsCommand::Result* outResult = nullptr) override;
 		bool Do(SubmitLocationsCommand aCommand, SubmitLocationsCommand::Result* outResult = nullptr) override;
@@ -181,7 +184,7 @@ namespace cardgame
 		bool Do(DamagePlayerCommand aCommand, DamagePlayerCommand::Result* outResult = nullptr) override;
 		bool Do(AddPlayerResourcesCommand aCommand, AddPlayerResourcesCommand::Result* outResult = nullptr) override;
 		bool Do(RemovePlayerResourcesCommand aCommand, RemovePlayerResourcesCommand::Result* outResult = nullptr) override;
-		bool Do(SetNameCommand aCommand, SetNameCommand::Result* outResult = nullptr) override;
+		bool Do(SetPlayerNameCommand aCommand, SetPlayerNameCommand::Result* outResult = nullptr) override;
 
 		bool Do(SetSeedCommand aCommand, SetSeedCommand::Result* outResult = nullptr) override;
 		bool Do(GenerateUniformRandomIntegerCommand aCommand, GenerateUniformRandomIntegerCommand::Result* outResult = nullptr) override;

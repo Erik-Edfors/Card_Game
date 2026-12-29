@@ -1,0 +1,6 @@
+{
+    "ID": "CONSTANT_NODE_INT",
+    "Name": "Constant Int",
+    "Description": "Outputs an Int",
+    "Category": "editor:constant"
+}

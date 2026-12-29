@@ -1,0 +1,6 @@
+{
+    "ID": "PRINT_NODE",
+    "Name": "Print",
+    "Description": "Prints a String to the Console.",
+    "Category": "editor:debug"
+}

@@ -1,0 +1,6 @@
+{
+    "ID": "GET_PLAYER_DECK_NODE",
+    "Name": "Get Player Deck",
+    "Description": "Gets a Player's Deck Location",
+    "Category": "editor:cardgame/player"
+}

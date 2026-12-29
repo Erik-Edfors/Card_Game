@@ -1,0 +1,6 @@
+{
+    "ID": "CAST_NODE_INT_TO_STRING",
+    "Name": "Int to String",
+    "Description": "Converts an Int into a String",
+    "Category": "editor:conversion/int"
+}

@@ -24,7 +24,7 @@ workspace(Settings.Name)
     warnings("Extra")
     fatalwarnings("All")
     symbols("Default")
-
+    
     includedirs {
         Settings.SourceDir,
         Settings.ExternalDir
@@ -38,6 +38,9 @@ workspace(Settings.Name)
         "_SILENCE_CXX17_ITERATOR_BASE_CLASS_DEPRECATION_WARNING",
         "RAPIDJSON_HAS_CXX11_NOEXCEPT"
     }
+
+    filter("options:unity")
+        enableunitybuild("On")
 
     filter("configurations:Debug")
         defines {

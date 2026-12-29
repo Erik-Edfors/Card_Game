@@ -1,0 +1,6 @@
+{
+    "ID": "GREATER_THAN_NODE_CARD",
+    "Name": "Card Greater Than",
+    "Description": "Compares two Cards and outputs if one is greater than the other.",
+    "Category": "editor:cardgame/comparison/card"
+}

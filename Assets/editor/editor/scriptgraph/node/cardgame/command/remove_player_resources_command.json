@@ -1,0 +1,6 @@
+{
+    "ID": "REMOVE_PLAYER_RESOURCES_COMMAND_NODE",
+    "Name": "Remove Player Resources Command",
+    "Description": "Decreases a Player's Resources.",
+    "Category": "editor:cardgame/command"
+}

@@ -95,10 +95,7 @@ namespace nodes
 	}
 	void StringFormatNode::OnSerialize(CommonUtilities::Writer& aWriter, scriptgraph::Context* aContext)
 	{
-		aWriter;
 		aContext;
-
-		//TODO: Implement.
 
 		size_t numArgPins = myArgumentsPin.size();
 
@@ -110,10 +107,7 @@ namespace nodes
 	}
 	void StringFormatNode::OnDeserialize(CommonUtilities::Reader& aReader, scriptgraph::Context* aContext)
 	{
-		aReader;
 		aContext;
-
-		//TODO: Implement.
 
 		size_t numArgPins = 0;
 		CommonUtilities::Serializer serializer;

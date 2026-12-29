@@ -1,0 +1,6 @@
+{
+    "ID": "GET_CARD_OWNER_NODE",
+    "Name": "Get Card Owner",
+    "Description": "Gets the owning Player of a Card.",
+    "Category": "editor:cardgame/card"
+}

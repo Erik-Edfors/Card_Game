@@ -1,0 +1,6 @@
+{
+    "ID": "MODULUS_NODE_INT",
+    "Name": "Int Modulus",
+    "Description": "Gets the remainder of one Int divided by another.",
+    "Category": "editor:math/operation/int"
+}

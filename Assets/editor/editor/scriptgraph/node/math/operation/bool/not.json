@@ -1,0 +1,6 @@
+{
+    "ID": "NOT_NODE_BOOL",
+    "Name": "Bool Not",
+    "Description": "Inverses a boolean value.",
+    "Category": "editor:math/operation/bool"
+}

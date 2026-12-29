@@ -1,0 +1,6 @@
+{
+    "Name": "Conversion",
+    "Description": "Nodes for converting a value of one type into another.",
+    "Color": [ 0.0, 0.75, 0.5 ],
+    "Parent": null
+}

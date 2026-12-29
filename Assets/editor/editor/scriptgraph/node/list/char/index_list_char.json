@@ -1,0 +1,6 @@
+{
+    "ID": "INDEX_LIST_NODE_CHAR",
+    "Name": "Char Index List",
+    "Description": "Gets a Char from a List at a given index.",
+    "Category": "editor:list/char"
+}

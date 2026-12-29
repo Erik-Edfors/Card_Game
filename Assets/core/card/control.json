@@ -1,0 +1,6 @@
+{
+    "Name": "Control",
+    "Description": "Cost: 4 RP.\n\nWhen Played: Take control of Target Card.",
+    "Cost": 4,
+    "ScriptGraph": "core:card/control"
+}

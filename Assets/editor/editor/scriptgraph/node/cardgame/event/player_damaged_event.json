@@ -1,0 +1,6 @@
+{
+    "ID": "PLAYER_DAMAGED_EVENT_NODE",
+    "Name": "Player Damaged Event",
+    "Description": "An Event that is called when a Player takes Damage.",
+    "Category": "editor:cardgame/event"
+}

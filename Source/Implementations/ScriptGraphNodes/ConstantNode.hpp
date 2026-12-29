@@ -2,7 +2,7 @@
 #include <Core/ScriptGraph/Node.h>
 #include <Core/ScriptGraph/Pins/ValuePin.hpp>
 #include <Core/CommonUtilities/Serialization/Serializer.hpp>
-#include <Core/CommonUtilities/Serialization/MemoryWrapper.hpp>
+#include <Core/CommonUtilities/IO/MemoryWrapper.hpp>
 
 #include <format>
 

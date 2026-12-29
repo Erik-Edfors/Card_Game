@@ -43,7 +43,7 @@ namespace scriptgraph
 
 		std::unique_ptr<Node> CreateNode(NodeType aType);
 		std::unique_ptr<Node> CreateNode(NodeType aType, NodeId aId);
-		std::unique_ptr<Pin> CreatePin(PinType aType, std::string_view aName);
+		std::unique_ptr<Pin> CreatePin(Node* aNode, PinType aType, std::string_view aName);
 
 		using NodeConstructor = std::unique_ptr<Node>(*)();
 		using PinConstructor = std::unique_ptr<Pin>(*)();

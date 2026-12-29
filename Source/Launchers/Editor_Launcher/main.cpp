@@ -1,3 +1,5 @@
+#define NOMINMAX
+#include <Windows.h>
 #include <Windows.h>
 #include <exception>
 #include <iostream>

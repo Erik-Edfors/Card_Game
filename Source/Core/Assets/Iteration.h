@@ -24,27 +24,36 @@ namespace assets
 	using FileProcessor = void(*)(const FileProcessorData<_UserDataTy>& aData);
 
 	template<class _UserDataTy>
-	void IterateAssets(std::string_view aNamespace, std::filesystem::path aPath, _UserDataTy* aUserData, FileProcessor<_UserDataTy> aFileProcessor);
-	void IterateAssets(std::string_view aNamespace, std::filesystem::path aPath, FileProcessor<void> aFileProcessor);
+	void IterateAssets(std::filesystem::path aPath, _UserDataTy* aUserData, FileProcessor<_UserDataTy> aFileProcessor);
+	void IterateAssets(std::filesystem::path aPath, FileProcessor<void> aFileProcessor);
 
 
 
 	template<class _UserDataTy>
-	inline void IterateAssets(std::string_view aNamespace, std::filesystem::path aPath, _UserDataTy* aUserData, FileProcessor<_UserDataTy> aFileProcessor)
+	inline void IterateAssets(std::filesystem::path aPath, _UserDataTy* aUserData, FileProcessor<_UserDataTy> aFileProcessor)
 	{
 		std::error_code error;
 
-		for (const auto& entry : std::filesystem::recursive_directory_iterator(aPath, error))
+		for (const auto& namespaceEntry : std::filesystem::directory_iterator(AssetManager::GetAssetsPath(), error))
 		{
-			if (entry.is_regular_file())
+			if (namespaceEntry.is_directory())
 			{
-				FileProcessorData<_UserDataTy> data = {
-					.ID = AssetManager::FormatID(aNamespace.data(), entry.path().lexically_relative(aPath)),
-					.Path = AssetManager::NormalizeFilePath(entry.path()),
-					.UserData = aUserData
-				};
+				const std::filesystem::path path = namespaceEntry.path() / aPath;
+				const std::string namespaceName = namespaceEntry.path().filename().string();
 
-				aFileProcessor(data);
+				for (const auto& entry : std::filesystem::recursive_directory_iterator(path, error))
+				{
+					if (entry.is_regular_file())
+					{
+						FileProcessorData<_UserDataTy> data = {
+							.ID = AssetManager::FormatID(namespaceName.c_str(), entry.path().lexically_relative(path)),
+							.Path = AssetManager::NormalizeFilePath(entry.path()),
+							.UserData = aUserData
+						};
+
+						aFileProcessor(data);
+					}
+				}
 			}
 		}
 		if (error)
@@ -52,20 +61,29 @@ namespace assets
 			//TODO: Log;
 		}
 	}
-	inline void IterateAssets(std::string_view aNamespace, std::filesystem::path aPath, FileProcessor<void> aFileProcessor)
+	inline void IterateAssets(std::filesystem::path aPath, FileProcessor<void> aFileProcessor)
 	{
 		std::error_code error;
 
-		for (const auto& entry : std::filesystem::recursive_directory_iterator(aPath, error))
+		for (const auto& namespaceEntry : std::filesystem::directory_iterator(AssetManager::GetAssetsPath(), error))
 		{
-			if (entry.is_regular_file())
+			if (namespaceEntry.is_directory())
 			{
-				FileProcessorData<void> data = {
-					.ID = AssetManager::FormatID(aNamespace.data(), entry.path().lexically_relative(aPath)),
-					.Path = AssetManager::NormalizeFilePath(entry.path())
-				};
+				const std::filesystem::path path = namespaceEntry.path() / aPath;
+				const std::string namespaceName = namespaceEntry.path().filename().string();
 
-				aFileProcessor(data);
+				for (const auto& entry : std::filesystem::recursive_directory_iterator(path, error))
+				{
+					if (entry.is_regular_file())
+					{
+						FileProcessorData<void> data = {
+							.ID = AssetManager::FormatID(namespaceName.c_str(), entry.path().lexically_relative(path)),
+							.Path = AssetManager::NormalizeFilePath(entry.path())
+						};
+
+						aFileProcessor(data);
+					}
+				}
 			}
 		}
 		if (error)

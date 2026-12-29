@@ -1,0 +1,6 @@
+{
+    "ID": "IS_EMPTY_LIST_NODE_INT",
+    "Name": "Int Is List Empty",
+    "Description": "Determines if a List of Ints is empty.",
+    "Category": "editor:list/int"
+}

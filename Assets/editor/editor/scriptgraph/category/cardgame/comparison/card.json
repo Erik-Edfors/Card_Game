@@ -1,0 +1,6 @@
+{
+    "Name": "Card",
+    "Description": "Nodes for comparing Cards.",
+    "Color": null,
+    "Parent": "editor:cardgame/comparison"
+}

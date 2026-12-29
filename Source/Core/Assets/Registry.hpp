@@ -86,7 +86,7 @@ namespace assets
 	{
 		for (auto& entry : myMap)
 		{
-			aFunction(entry.first, entry.second.get());
+			aFunction(entry.first, *entry.second);
 		}
 	}
 

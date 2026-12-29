@@ -31,14 +31,14 @@ namespace shared
 	{
 		BeginListen(cardgame::Game::EVENT_PLAYER_DAMAGED);
 	}
-	bool ShieldCard::OnEvent(CommonUtilities::StringHash aEvent, const std::any& aData)
+	bool ShieldCard::OnEvent(CommonUtilities::StringHash aEvent, const CommonUtilities::Something& aData)
 	{
 		switch (aEvent)
 		{
 		case cardgame::Game::EVENT_PLAYER_DAMAGED:
 			if (IsInPlay())
 			{
-				cardgame::Game::EventPlayerDamaged data = std::any_cast<cardgame::Game::EventPlayerDamaged>(aData);
+				const cardgame::Game::EventPlayerDamaged& data = *aData.Get<cardgame::Game::EventPlayerDamaged>();
 
 				if (data.Player == GetOwner())
 				{

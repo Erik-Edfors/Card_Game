@@ -1,0 +1,6 @@
+{
+    "ID": "CARD_LEFT_EVENT_NODE",
+    "Name": "Card Left Event",
+    "Description": "An Event that is called when a Card leaves a Location.",
+    "Category": "editor:cardgame/event"
+}

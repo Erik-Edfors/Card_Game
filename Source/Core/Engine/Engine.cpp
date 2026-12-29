@@ -111,12 +111,12 @@ bool Engine::Initialize(HWND aWindow, const wchar_t* aAssetPath)
 	myTimeManager = std::move(timeManager);
 	myScriptGraphContext = std::move(scriptGraphContext);
 
-	assets::IterateAssets("core", assets::AssetManager::GetAssetsPath() / "core/text", this, &ProcessTextFile);
-	assets::IterateAssets("core", assets::AssetManager::GetAssetsPath() / "core/texture", this, &ProcessTextureFile);
-	assets::IterateAssets("core", assets::AssetManager::GetAssetsPath() / "core/shader", this, &ProcessShaderFile);
-	assets::IterateAssets("core", assets::AssetManager::GetAssetsPath() / "core/font", this, &ProcessFontFile);
-	assets::IterateAssets("core", assets::AssetManager::GetAssetsPath() / "core/script", this, &ProcessScriptFile);
-	assets::IterateAssets("core", assets::AssetManager::GetAssetsPath() / "core/script_graph", this, &ProcessScriptGraphFile);
+	assets::IterateAssets("text", this, &ProcessTextFile);
+	assets::IterateAssets("texture", this, &ProcessTextureFile);
+	assets::IterateAssets("shader", this, &ProcessShaderFile);
+	assets::IterateAssets("font", this, &ProcessFontFile);
+	assets::IterateAssets("script", this, &ProcessScriptFile);
+	assets::IterateAssets("script_graph", this, &ProcessScriptGraphFile);
 
 	//lua_State* luaState = luaL_newstate();
 

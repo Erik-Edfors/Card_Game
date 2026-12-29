@@ -1,0 +1,6 @@
+{
+    "ID": "INDEX_LIST_NODE_BOOL",
+    "Name": "Bool Index List",
+    "Description": "Gets a Bool from a List at a given index.",
+    "Category": "editor:list/bool"
+}

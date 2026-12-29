@@ -1,0 +1,6 @@
+{
+    "ID": "AND_NODE_BOOL",
+    "Name": "Bool And",
+    "Description": "Peforms an and on two floats.",
+    "Category": "editor:math/operation/bool"
+}

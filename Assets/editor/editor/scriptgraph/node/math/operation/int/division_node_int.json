@@ -1,0 +1,6 @@
+{
+    "ID": "DIVISION_NODE_INT",
+    "Name": "Int Division",
+    "Description": "Divides one Int by another.",
+    "Category": "editor:math/operation/int"
+}

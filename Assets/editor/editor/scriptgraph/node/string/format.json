@@ -1,0 +1,6 @@
+{
+    "ID": "FORMAT_NODE",
+    "Name": "Format",
+    "Description": "Constructs a string from a Format and a variable number of inputs.",
+    "Category": "editor:string"
+}

@@ -1,0 +1,6 @@
+{
+    "ID": "CAST_NODE_STRING_TO_BOOL",
+    "Name": "String to Bool",
+    "Description": "Converts a String into a Bool",
+    "Category": "editor:conversion/string"
+}

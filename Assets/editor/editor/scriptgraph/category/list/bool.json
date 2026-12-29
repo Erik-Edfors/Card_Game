@@ -1,0 +1,6 @@
+{
+    "Name": "Bool",
+    "Description": "Nodes for manupulating Lists of Bools.",
+    "Color": null,
+    "Parent": "editor:list"
+}

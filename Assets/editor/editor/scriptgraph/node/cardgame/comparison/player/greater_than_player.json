@@ -1,0 +1,6 @@
+{
+    "ID": "GREATER_THAN_NODE_PLAYER",
+    "Name": "Player Greater Than",
+    "Description": "Compares two Players and outputs if one is greater than the other.",
+    "Category": "editor:cardgame/comparison/player"
+}

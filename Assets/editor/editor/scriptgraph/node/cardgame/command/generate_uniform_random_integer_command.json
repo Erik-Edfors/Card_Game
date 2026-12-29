@@ -1,0 +1,6 @@
+{
+    "ID": "GENERATE_UNIFORM_RANDOM_INTEGER_COMMAND_NODE",
+    "Name": "Generate Uniform Random Int Command",
+    "Description": "Generates a random Int. Generates the same number on the server and all clients, which avoids desync.",
+    "Category": "editor:cardgame/command"
+}

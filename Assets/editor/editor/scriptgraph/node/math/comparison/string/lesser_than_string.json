@@ -1,0 +1,6 @@
+{
+    "ID": "LESSER_THAN_NODE_STRING",
+    "Name": "String Lesser Then",
+    "Description": "Checks if one String is before another in alphabetical order.",
+    "Category": "editor:math/comparison/string"
+}

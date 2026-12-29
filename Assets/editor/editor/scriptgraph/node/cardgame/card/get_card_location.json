@@ -1,0 +1,6 @@
+{
+    "ID": "GET_CARD_LOCATION_NODE",
+    "Name": "Get Card Location",
+    "Description": "Gets the Card's Location.",
+    "Category": "editor:cardgame/card"
+}

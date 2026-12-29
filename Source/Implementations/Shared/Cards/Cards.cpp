@@ -36,19 +36,19 @@ namespace shared
 
 	void RegisterCards(Engine& aEngine, cardgame::CardFactory& aCardFactory)
 	{
-		aCardFactory.RegisterCard<ResourceCard>(cardgame::CardFactoryID("CORE_RESOURCE_CARD"_hash));
+		//aCardFactory.RegisterCard<ResourceCard>(cardgame::CardFactoryID("CORE_RESOURCE_CARD"_hash));
 		aCardFactory.RegisterCard<DamageCard>(cardgame::CardFactoryID("CORE_DAMAGE_CARD"_hash));
-		aCardFactory.RegisterCard<ShieldCard>(cardgame::CardFactoryID("CORE_SHIELD_CARD"_hash));
+		//aCardFactory.RegisterCard<ShieldCard>(cardgame::CardFactoryID("CORE_SHIELD_CARD"_hash));
 		aCardFactory.RegisterCard<SacrificeCard>(cardgame::CardFactoryID("CORE_SACRIFICE_CARD"_hash));
-		aCardFactory.RegisterCard<DestroyCard>(cardgame::CardFactoryID("CORE_DESTROY_CARD"_hash));
+		//aCardFactory.RegisterCard<DestroyCard>(cardgame::CardFactoryID("CORE_DESTROY_CARD"_hash));
 		//aCardFactory.RegisterCard<ScriptedCard>(cardgame::CardFactoryID("CORE_SCRIPTED_CARD"_hash));
 
 		assets::AssetManager::GetRegistry<CardResource>().ForEach(
-			[&aEngine, &aCardFactory](assets::ResourceID aId, const CardResource* aCardResource) {
+			[&aEngine, &aCardFactory](const assets::ResourceID& aId, const CardResource& aCardResource) {
 
 				_ScriptedCardData data{
 					.Context = &aEngine.GetScriptGraphContext(),
-					.CardResource = aCardResource
+					.CardResource = &aCardResource
 				};
 
 				aCardFactory.RegisterCard<ScriptedCard>(cardgame::CardFactoryID(CommonUtilities::StringHash(aId.GetString())), &CardConstructor, std::move(data));

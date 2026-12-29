@@ -1,0 +1,6 @@
+{
+    "ID": "CONSTRUCT_LIST_NODE_STRING",
+    "Name": "String Construct List",
+    "Description": "Creates a List of Strings from inputs.",
+    "Category": "editor:list/string"
+}

@@ -1,0 +1,6 @@
+{
+    "ID": "IS_EMPTY_LIST_NODE_FLOAT",
+    "Name": "Float Is List Empty",
+    "Description": "Determines if a List of Floats is empty.",
+    "Category": "editor:list/float"
+}

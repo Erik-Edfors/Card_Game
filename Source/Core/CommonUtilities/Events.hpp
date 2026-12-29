@@ -1,7 +1,8 @@
 #pragma once
 #include "Reference.hpp"
 #include "StringHash.hpp"
-#include <any>
+#include "Something.hpp"
+
 #include <set>
 #include <unordered_map>
 #include <queue>
@@ -142,11 +143,11 @@ namespace CommonUtilities
 		std::mutex myMutex;
 	};
 
-	typedef TEvent<StringHash, std::any> Event;
-	typedef TEventListener<StringHash, std::any> EventListener;
-	typedef TEventPusher<StringHash, std::any> EventPusher;
-	typedef TEventManager<StringHash, std::any> EventManager;
-	typedef TGlobalEventManager<StringHash, std::any> GlobalEventManager;
+	typedef TEvent<StringHash, CommonUtilities::Something> Event;
+	typedef TEventListener<StringHash, CommonUtilities::Something> EventListener;
+	typedef TEventPusher<StringHash, CommonUtilities::Something> EventPusher;
+	typedef TEventManager<StringHash, CommonUtilities::Something> EventManager;
+	typedef TGlobalEventManager<StringHash, CommonUtilities::Something> GlobalEventManager;
 
 #pragma region EventManager
 

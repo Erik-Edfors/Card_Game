@@ -1,0 +1,6 @@
+{
+    "Name": "Float",
+    "Description": "Nodes for manupulating Lists of Floats.",
+    "Color": null,
+    "Parent": "editor:list"
+}

@@ -86,13 +86,13 @@ namespace shared
 		myTargetsTask.Initialize(&GetGame(), "Choose a Card to Destroy", GetOwner(), 1, 1);
 		myTargetsTask.AddInvalidTarget(GetID());
 	}
-	bool DestroyCard::OnEvent(CommonUtilities::StringHash aEvent, const std::any& aData)
+	bool DestroyCard::OnEvent(CommonUtilities::StringHash aEvent, const CommonUtilities::Something& aData)
 	{
 		switch (aEvent)
 		{
 		case cardgame::Game::EVENT_CARD_PLAYED:
 		{
-			cardgame::Game::EventCardPlayed data = std::any_cast<cardgame::Game::EventCardPlayed>(aData);
+			const cardgame::Game::EventCardPlayed& data = *aData.Get<cardgame::Game::EventCardPlayed>();
 			if (data.Card == GetID())
 			{
 				myTargetsTask.Reset();

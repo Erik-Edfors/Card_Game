@@ -1,0 +1,6 @@
+{
+    "ID": "IS_EMPTY_LIST_NODE_STRING",
+    "Name": "String Is List Empty",
+    "Description": "Determines if a List of Strings is empty.",
+    "Category": "editor:list/string"
+}

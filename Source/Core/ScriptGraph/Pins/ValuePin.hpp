@@ -239,7 +239,15 @@ namespace scriptgraph
 	{
 		if (myLinkedPin != nullptr)
 		{
-			return myLinkedPin->Evaluate(outValue);
+			StackContext context = {
+				.InputPin = this,
+				.OutputPin = myLinkedPin
+			};
+			PushStack(context);
+			const bool result = myLinkedPin->Evaluate(outValue);
+			PopStack();
+
+			return result;
 		}
 		else
 		{

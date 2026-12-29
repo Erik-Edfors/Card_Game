@@ -1,0 +1,6 @@
+{
+    "ID": "SUBTRACTION_NODE_FLOAT",
+    "Name": "Float Subtraction",
+    "Description": "Subtracts one Float by another.",
+    "Category": "editor:math/operation/float"
+}

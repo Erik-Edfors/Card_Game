@@ -1,0 +1,6 @@
+{
+    "ID": "SET_PLAYER_NAME_COMMAND_NODE",
+    "Name": "Set Player Name Command",
+    "Description": "Sets a Player's name.",
+    "Category": "editor:cardgame/command"
+}

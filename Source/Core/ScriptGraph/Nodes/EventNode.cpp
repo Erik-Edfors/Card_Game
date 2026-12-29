@@ -15,7 +15,7 @@ namespace scriptgraph
 	{
 		if (not myEvent.empty())
 		{
-			GetScriptGraph()->RemoveEvent(myCallbackId);
+			GetScriptGraph().RemoveEvent(myCallbackId);
 			myEvent.clear();
 		}
 	}
@@ -33,12 +33,12 @@ namespace scriptgraph
 		}
 		if (not myEvent.empty())
 		{
-			GetScriptGraph()->RemoveEvent(myCallbackId);
+			GetScriptGraph().RemoveEvent(myCallbackId);
 		}
 		myEvent = aEvent;
 		if (not myEvent.empty())
 		{
-			myCallbackId = GetScriptGraph()->AddEvent(myEvent, &OnEvent, this);
+			myCallbackId = GetScriptGraph().AddEvent(myEvent, &OnEvent, this);
 		}
 	}
 

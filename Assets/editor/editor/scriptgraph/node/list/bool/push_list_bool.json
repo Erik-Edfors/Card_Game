@@ -1,0 +1,6 @@
+{
+    "ID": "PUSH_LIST_NODE_BOOL",
+    "Name": "Bool Push List",
+    "Description": "Adds an element onto the end of the List.",
+    "Category": "editor:list/bool"
+}

@@ -22,7 +22,7 @@ namespace cardgame
 	bool GameObject::Do(Game& aGame, DamagePlayerCommand aCommand, DamagePlayerCommand::Result* outResult) { return static_cast<GameObjectInterface&>(aGame).Do(aCommand, outResult); }
 	bool GameObject::Do(Game& aGame, AddPlayerResourcesCommand aCommand, AddPlayerResourcesCommand::Result* outResult) { return static_cast<GameObjectInterface&>(aGame).Do(aCommand, outResult); }
 	bool GameObject::Do(Game& aGame, RemovePlayerResourcesCommand aCommand, RemovePlayerResourcesCommand::Result* outResult) { return static_cast<GameObjectInterface&>(aGame).Do(aCommand, outResult); }
-	bool GameObject::Do(Game& aGame, SetNameCommand aCommand, SetNameCommand::Result* outResult) { return static_cast<GameObjectInterface&>(aGame).Do(aCommand, outResult); }
+	bool GameObject::Do(Game& aGame, SetPlayerNameCommand aCommand, SetPlayerNameCommand::Result* outResult) { return static_cast<GameObjectInterface&>(aGame).Do(aCommand, outResult); }
 
 	bool GameObject::Do(Game& aGame, SetSeedCommand aCommand, SetSeedCommand::Result* outResult) { return static_cast<GameObjectInterface&>(aGame).Do(aCommand, outResult); }
 	bool GameObject::Do(Game& aGame, GenerateUniformRandomIntegerCommand aCommand, GenerateUniformRandomIntegerCommand::Result* outResult) { return static_cast<GameObjectInterface&>(aGame).Do(aCommand, outResult); }

@@ -1,0 +1,6 @@
+{
+    "ID": "CARD_PLAYED_EVENT_NODE",
+    "Name": "Card Played Event",
+    "Description": "An Event that is called when a Card is Played by a Player.",
+    "Category": "editor:cardgame/event"
+}

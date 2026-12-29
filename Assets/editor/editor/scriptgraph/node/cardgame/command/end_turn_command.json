@@ -1,0 +1,6 @@
+{
+    "ID": "END_TURN_COMMAND_NODE",
+    "Name": "End Turn Command",
+    "Description": "Ends the current Turn.",
+    "Category": "editor:cardgame/command"
+}

@@ -1,0 +1,6 @@
+{
+    "ID": "ADDITION_NODE_FLOAT",
+    "Name": "Float Addition",
+    "Description": "Performs addition on two Floats.",
+    "Category": "editor:math/operation/float"
+}

@@ -1,6 +1,4 @@
 #include "Client.pch.h"
-#define WIN32_LEAN_AND_MEAN
-#include <Windows.h>
 #include "ClientApp.h"
 #include "Client.h"
 #include "Scenes/LobbyScene.h"
@@ -11,6 +9,7 @@
 #include <Core/Engine/CommandParser.h>
 
 #include <Implementations/Shared/Shared.h>
+#include <Implementations/ScriptGraphEditor/ScriptGraphEditor.h>
 
 //TEMPORARY:
 #include <Core/GraphicsEngine/GraphicsEngine.h>
@@ -185,26 +184,31 @@ namespace client
 			return false;
 		}
 
-		static const char* const iniFilename = "client_imgui.ini";
-		ImGui::GetIO().IniFilename = iniFilename;
-
 		if (not myClient->Initialize()) //TODO: Allow user selected port
 		{
 			LOG_ERROR(LOG_CATEGORY, "Failed to initialize NetworkManager!");
 			return false;
 		}
 
-		myEngine->GetGraphicsEngine().SetVSyncEnabled(true);
-
-#ifdef _DEBUG
-		myEngine->SetConsoleEnabled(true);
-#endif
-
 		if (not shared::Initialize(*this))
 		{
 			LOG_ERROR(LOG_CATEGORY, "Failed to initialize Shared library!");
 			return false;
 		}
+
+		static const char* const iniFilename = "client_imgui.ini";
+		ImGui::GetIO().IniFilename = iniFilename;
+		myEngine->GetGraphicsEngine().SetVSyncEnabled(true);
+
+#ifdef _DEBUG
+		myEngine->SetConsoleEnabled(true);
+
+		if (not scriptgrapheditor::Initialize(*this))
+		{
+			LOG_ERROR(LOG_CATEGORY, "Failed to initialize ScriptGraphEditor library!");
+			return false;
+		}
+#endif
 
 		myEngine->GetCommandParser().AddCommand(
 			"ping",

@@ -11,11 +11,19 @@ namespace ax
 	}
 }
 
+namespace scriptgraph
+{
+	class ScriptGraph;
+}
+
+namespace scriptgrapheditor
+{
+	class ScriptGraphEditor;
+}
 
 namespace editor
 {
 	class EditorApp;
-	class ScriptGraphEditor;
 
 	class CardEditorScene : public Scene
 	{
@@ -30,10 +38,12 @@ namespace editor
 		virtual void OnUpdate(float aDeltaTime) override;
 
 	private:
+		void SaveDialog();
+		void OpenDialog();
+
 		EditorApp* myApp;
 
-		::ax::NodeEditor::EditorContext* myEditorContext;
-
-		std::unique_ptr<ScriptGraphEditor> myScriptGraphEditor;
+		std::unique_ptr<scriptgraph::ScriptGraph> myScriptGraph;
+		std::unique_ptr<scriptgrapheditor::ScriptGraphEditor> myScriptGraphEditor;
 	};
 }

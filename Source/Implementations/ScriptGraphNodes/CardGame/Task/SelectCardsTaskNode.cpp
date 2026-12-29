@@ -23,7 +23,7 @@ namespace nodes
 			}
 			myTask = nullptr;
 		}
-		GetScriptGraph()->RemoveEvent(myEventId);
+		GetScriptGraph().RemoveEvent(myEventId);
 	}
 
 	void SelectCardsTaskNode::OnInit()
@@ -41,7 +41,7 @@ namespace nodes
 
 		myFlowIn->SetCallback(&Executor, this);
 
-		myEventId = GetScriptGraph()->AddEvent(cardgame::Game::EVENT_TASK_FINISHED, &OnTaskFinished, this);
+		myEventId = GetScriptGraph().AddEvent(cardgame::Game::EVENT_TASK_FINISHED, &OnTaskFinished, this);
 	}
 
 	void SelectCardsTaskNode::Executor(const scriptgraph::FlowInputPin::CallbackData& aData)

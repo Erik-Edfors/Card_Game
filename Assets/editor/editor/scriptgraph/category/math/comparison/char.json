@@ -1,0 +1,6 @@
+{
+    "Name": "Char",
+    "Description": "Nodes for comparing Chars.",
+    "Color": null,
+    "Parent": "editor:math/comparison"
+}

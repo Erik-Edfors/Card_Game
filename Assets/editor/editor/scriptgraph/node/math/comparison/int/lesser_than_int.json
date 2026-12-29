@@ -1,0 +1,6 @@
+{
+    "ID": "LESSER_THAN_NODE_INT",
+    "Name": "Int Lesser Then",
+    "Description": "Checks if one Int is greater than another.",
+    "Category": "editor:math/comparison/int"
+}

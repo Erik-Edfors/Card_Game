@@ -1,0 +1,6 @@
+{
+    "ID": "CAST_NODE_FLOAT_TO_CHAR",
+    "Name": "Float to Char",
+    "Description": "Converts a Float into a Char",
+    "Category": "editor:conversion/float"
+}

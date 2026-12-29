@@ -1,0 +1,6 @@
+{
+    "ID": "CAST_NODE_INT_TO_FLOAT",
+    "Name": "Int to Float",
+    "Description": "Converts an Int into a Float",
+    "Category": "editor:conversion/int"
+}

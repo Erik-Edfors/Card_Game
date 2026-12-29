@@ -1,0 +1,6 @@
+{
+    "Name": "Event",
+    "Description": "Nodes that begins execution when something happens in the Game.",
+    "Color": [ 0.8, 0.8, 0.8 ],
+    "Parent": "editor:cardgame"
+}

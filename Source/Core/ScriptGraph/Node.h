@@ -3,8 +3,8 @@
 #include "Pins/Pin.h"
 #include "Context.h"
 
-#include <Core/CommonUtilities/Serialization/Reader.hpp>
-#include <Core/CommonUtilities/Serialization/Writer.hpp>
+#include <Core/CommonUtilities/IO/Reader.hpp>
+#include <Core/CommonUtilities/IO/Writer.hpp>
 
 #include <memory>
 
@@ -41,9 +41,9 @@ namespace scriptgraph
 		Pin* GetPin(std::string_view aName) const noexcept;
 
 		// Fethes the owning ScriptGraph.
-		ScriptGraph* GetScriptGraph() const noexcept;
+		ScriptGraph& GetScriptGraph() const noexcept;
 		// Fetches the ScriptGraph Context.
-		Context* GetContext() const noexcept;
+		Context& GetContext() const noexcept;
 
 	protected:
 		Node();
@@ -84,10 +84,10 @@ namespace scriptgraph
 	template<class _PinTy>
 	inline _PinTy* Node::AddPin(std::string_view aName)
 	{
-		Context* context = GetContext();
+		Context& context = GetContext();
 		return static_cast<_PinTy*>(
 			AddPin(
-				context->GetPinType<_PinTy>(), 
+				context.GetPinType<_PinTy>(), 
 				aName
 			)
 		);

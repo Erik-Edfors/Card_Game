@@ -1,0 +1,6 @@
+{
+    "ID": "INDEX_LIST_NODE_STRING",
+    "Name": "String Index List",
+    "Description": "Gets a String from a List at a given index.",
+    "Category": "editor:list/string"
+}

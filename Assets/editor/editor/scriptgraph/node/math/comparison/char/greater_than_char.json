@@ -1,0 +1,6 @@
+{
+    "ID": "GREATER_THAN_NODE_CHAR",
+    "Name": "Char Greater Than",
+    "Description": "Checks if one Char is after another in alphabetical order.",
+    "Category": "editor:math/comparison/char"
+}

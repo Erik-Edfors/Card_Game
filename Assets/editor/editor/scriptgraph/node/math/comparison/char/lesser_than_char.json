@@ -1,0 +1,6 @@
+{
+    "ID": "LESSER_THAN_NODE_CHAR",
+    "Name": "Char Lesser Then",
+    "Description": "Checks if one Char is before another in alphabetical order.",
+    "Category": "editor:math/comparison/char"
+}

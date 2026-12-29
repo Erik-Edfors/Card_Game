@@ -6,13 +6,27 @@ namespace cardgame
 	Card::Card() :
 		myGame(nullptr),
 		myID(0),
+		myIsDestroyed(false),
 		myLocation(0),
 		myOwner(0)
 	{
 	}
-
 	Card::~Card()
 	{
+	}
+
+	void Card::Destroy() noexcept
+	{
+		if (not myIsDestroyed)
+		{
+			myIsDestroyed = true;
+			SetLocation(INVALID_LOCATION_ID);
+			OnDestroyed();
+		}
+	}
+	bool Card::IsDestroyed() const noexcept
+	{
+		return myIsDestroyed;
 	}
 
 	void Card::Init(Game* aGame, CardID aID, PlayerID aOwner, LocationID aLocation)
@@ -76,22 +90,41 @@ namespace cardgame
 
 	bool Card::IsInHand() const noexcept
 	{
-		const Player* player = GetGame().GetPlayer(GetOwner());
+		return IsInHand(GetOwner());
+	}
+	bool Card::IsInHand(PlayerID aPlayer) const noexcept
+	{
+		const Player* player = GetGame().GetPlayer(aPlayer);
 		return player != nullptr && player->GetHandLocation() == GetLocation();
 	}
+
 	bool Card::IsInPlay() const noexcept
 	{
-		const Player* player = GetGame().GetPlayer(GetOwner());
+		return IsInPlay(GetOwner());
+	}
+	bool Card::IsInPlay(PlayerID aPlayer) const noexcept
+	{
+		const Player* player = GetGame().GetPlayer(aPlayer);
 		return player != nullptr && player->GetPlayLocation() == GetLocation();
 	}
+
 	bool Card::IsInDeck() const noexcept
 	{
-		const Player* player = GetGame().GetPlayer(GetOwner());
+		return IsInDeck(GetOwner());
+	}
+	bool Card::IsInDeck(PlayerID aPlayer) const noexcept
+	{
+		const Player* player = GetGame().GetPlayer(aPlayer);
 		return player != nullptr && player->GetDeckLocation() == GetLocation();
 	}
+
 	bool Card::IsInDiscard() const noexcept
 	{
-		const Player* player = GetGame().GetPlayer(GetOwner());
+		return IsInDiscard(GetOwner());
+	}
+	bool Card::IsInDiscard(PlayerID aPlayer) const noexcept
+	{
+		const Player* player = GetGame().GetPlayer(aPlayer);
 		return player != nullptr && player->GetDiscardLocation() == GetLocation();
 	}
 

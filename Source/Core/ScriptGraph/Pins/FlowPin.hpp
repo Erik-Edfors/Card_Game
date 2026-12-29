@@ -280,7 +280,13 @@ namespace scriptgraph
 	{
 		if (myLinkedPin != nullptr)
 		{
+			StackContext context = {
+				.InputPin = myLinkedPin,
+				.OutputPin = this
+			};
+			PushStack(context);
 			myLinkedPin->Invoke();
+			PopStack();
 		}
 	}
 }

@@ -1,0 +1,6 @@
+{
+    "ID": "LESSER_THAN_NODE_FLOAT",
+    "Name": "Float Lesser Then",
+    "Description": "Checks if one Float is greater than another.",
+    "Category": "editor:math/comparison/float"
+}

@@ -1,7 +1,8 @@
 #pragma once
 #include "../Defines.h"
-#include <Core/CommonUtilities/Serialization/Reader.hpp>
-#include <Core/CommonUtilities/Serialization/Writer.hpp>
+#include "../Stack.h"
+#include <Core/CommonUtilities/IO/Reader.hpp>
+#include <Core/CommonUtilities/IO/Writer.hpp>
 
 #include <string>
 
@@ -10,6 +11,9 @@ struct TextureAsset;
 namespace scriptgraph
 {
 	class Context;
+	class ScriptGraph;
+	class Node;
+	struct StackContext;
 
 	class Pin
 	{
@@ -22,8 +26,12 @@ namespace scriptgraph
 		const char* GetName() const noexcept;
 		// Returns a unique identifier for the kind of pin this is.
 		PinType GetType() const noexcept;
-		// Returns th eid of the pin.
+		// Returns the id of the pin.
 		PinId GetId() const noexcept;
+		// Returns the owning Node of the pin.
+		Node& GetNode() const noexcept;
+		// Returns the owning ScriptGraph of the pin.
+		ScriptGraph& GetScriptGraph() const noexcept;
 
 		virtual void Serialize(CommonUtilities::Writer& aWriter, Context* aContext) const = 0;
 		virtual void Deserialize(CommonUtilities::Reader& aReader, Context* aContext) = 0;
@@ -46,11 +54,16 @@ namespace scriptgraph
 		//   When implementing, should unlink both Pins in a link. Use IsLinked to avoid infinite loops.
 		virtual size_t Unlink() = 0;
 
+	protected:
+		void PushStack(const StackContext& aStackContext) const;
+		void PopStack() const;
+
 	private:
-		void Initialize(PinType aType, PinId aId, std::string_view aName) noexcept;
+		void Initialize(Node* aNode, PinType aType, PinId aId, std::string_view aName) noexcept;
 
 		PinType myType;
 		PinId myId;
+		Node* myNode;
 		std::string myName;
 	};
 }

@@ -1,0 +1,6 @@
+{
+    "Name": "Bool",
+    "Description": "Nodes for converting a Bool into other types.",
+    "Color": null,
+    "Parent": "editor:conversion"
+}

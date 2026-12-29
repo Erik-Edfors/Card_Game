@@ -1,0 +1,6 @@
+{
+    "ID": "CREATE_CARD_COMMAND_NODE",
+    "Name": "Create Card Command",
+    "Description": "Creates a Card.",
+    "Category": "editor:cardgame/command"
+}

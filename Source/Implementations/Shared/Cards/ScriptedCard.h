@@ -1,5 +1,5 @@
 #pragma once
-#include "Resources/CardResource.h"
+#include "../Resources/CardResource.h"
 #include <Implementations/CardGame/Card.h>
 
 namespace scriptgraph
@@ -21,9 +21,12 @@ namespace shared
 		virtual const char* GetName() const override;
 		virtual const char* GetDescription() const override;
 
+		const assets::ResourceID& GetScriptGraphResourceId() const noexcept;
+		scriptgraph::ScriptGraph* GetScriptGraph() const noexcept;
+
 	protected:
 		void OnInit() override;
-		bool OnEvent(CommonUtilities::StringHash aEvent, const std::any& aData) override;
+		bool OnEvent(CommonUtilities::StringHash aEvent, const CommonUtilities::Something& aData) override;
 
 	private:
 		cardgame::ResourceCount myCost;

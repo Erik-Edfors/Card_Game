@@ -1,0 +1,6 @@
+{
+    "Name": "Flow",
+    "Description": "For controlling which nodes are executed.",
+    "Color": [ 0.25, 0.25, 1.0 ],
+    "Parent": null
+}

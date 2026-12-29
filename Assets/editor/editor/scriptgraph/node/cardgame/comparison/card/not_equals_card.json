@@ -1,0 +1,6 @@
+{
+    "ID": "NOT_EQUALS_NODE_CARD",
+    "Name": "Card Not Equals",
+    "Description": "Compares two Cards and outputs if they are not the same.",
+    "Category": "editor:cardgame/comparison/card"
+}

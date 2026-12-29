@@ -1,8 +1,10 @@
 #pragma once
+#include <memory>
 #include <filesystem>
 
-//TODO: Load asset into memory
 struct ScriptGraphResource
 {
-	std::filesystem::path FilePath;
+	std::unique_ptr<char[]> Data;
+	size_t DataSize;
+	std::filesystem::path MetaFile;
 };

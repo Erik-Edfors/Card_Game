@@ -326,10 +326,35 @@ void ProcessScriptGraphFile(const assets::FileProcessorData<Engine>& aData)
 		return;
 	}
 
+	std::ifstream fileStream(aData.Path, std::ifstream::binary);
+	if (not fileStream.is_open())
+	{
+		LOG_ERROR(LOG_CATEGORY, "Failed to load ScriptGraph resource! Failed to open file '%s'.", aData.Path.string());
+		return;
+	}
+
 	//TODO: Load scriptgraph into memory.
 	ScriptGraphResource resource = {
-		.FilePath = aData.Path
 	};
+
+
+	const size_t size = std::filesystem::file_size(aData.Path);
+
+	resource.Data = std::make_unique<char[]>(size);
+	resource.DataSize = size;
+
+	std::filesystem::path metaPath = aData.Path;
+	metaPath.replace_extension(".meta");
+	if (std::filesystem::exists(metaPath))
+	{
+		resource.MetaFile = metaPath;
+	}
+
+	size_t cursor = 0;
+	while (cursor < size && fileStream.read(resource.Data.get() + cursor, size - cursor))
+	{
+		cursor += fileStream.gcount();
+	}
 
 	assets::AssetManager::GetRegistry<ScriptGraphResource>().Register(aData.ID, std::move(resource));
 

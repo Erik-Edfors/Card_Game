@@ -1,0 +1,6 @@
+{
+    "ID": "MULTIPLICATION_NODE_INT",
+    "Name": "Int Multiplication",
+    "Description": "Performs multiplication on two Ints.",
+    "Category": "editor:math/operation/int"
+}
