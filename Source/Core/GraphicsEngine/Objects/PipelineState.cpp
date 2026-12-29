@@ -8,7 +8,6 @@
 #include <Core/RenderHardwareInterface/Objects/RasterizerState.h>
 #include <Core/RenderHardwareInterface/Objects/BlendState.h>
 
-#undef FILE_CATEGORY
 #define FILE_CATEGORY "PipelineState.cpp"
 
 //PipelineStateDesc::PipelineStateDesc() :
@@ -269,3 +268,4 @@ void PipelineState::SetShader(graphics::ComputeShader* aComputeShader)
 //	myDesc.DepthStencil = aDepthStencil;
 //}
 
+#undef FILE_CATEGORY

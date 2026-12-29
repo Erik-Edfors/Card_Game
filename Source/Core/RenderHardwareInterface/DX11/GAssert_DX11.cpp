@@ -28,3 +28,5 @@ int graphics::dx11::FormatWin32ErrorMessage(char* outBuffer, size_t aBufferSize,
     return result::OK;
 #undef LOG_CATEGORY
 }
+
+#undef FILE_CATEGORY

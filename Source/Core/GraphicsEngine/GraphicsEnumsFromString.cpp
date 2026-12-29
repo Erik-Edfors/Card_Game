@@ -4,7 +4,6 @@
 
 #define _CRC32_HASHED_STRING_TO_ENUM_SWITCH_CASE(enumNamespace, arg) case CommonUtilities::CRC32(#arg): return enumNamespace::arg
 
-#undef FILE_CATEGORY
 #define FILE_CATEGORY "GraphicsEnumsFromString.cpp"
 
 graphics::GRAPHICS_FILL_MODE GraphicsFillModeFromString(const char* aString)
@@ -643,3 +642,5 @@ graphics::GRAPHICS_STENCIL_OPERATION GraphicsStencilOperationFromString(const ch
 #undef LOG_CATEGORY
 }
 
+#undef FILE_CATEGORY
+#undef _CRC32_HASHED_STRING_TO_ENUM_SWITCH_CASE

@@ -64,3 +64,5 @@ ID3D11RenderTargetView* graphics::RenderTarget_DX11Impl::GetRenderTargetView()
 
 #undef LOG_CATEGORY
 }
+
+#undef FILE_CATEGORY

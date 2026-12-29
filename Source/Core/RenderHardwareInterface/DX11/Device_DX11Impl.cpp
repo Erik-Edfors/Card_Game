@@ -2101,3 +2101,4 @@ namespace graphics
 		}
 	}
 }
+#undef FILE_CATEGORY

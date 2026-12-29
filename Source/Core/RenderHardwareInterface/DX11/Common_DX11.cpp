@@ -255,3 +255,5 @@ graphics::GRAPHICS_CPU_ACCESS_FLAGS graphics::dx11::GetGraphicsCPUAccessFlags(D3
 
     return flags;
 }
+
+#undef FILE_CATEGORY

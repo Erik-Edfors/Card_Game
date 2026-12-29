@@ -50,3 +50,5 @@ ID3D11DepthStencilView* graphics::DepthStencil_DX11Impl::GetDepthStencilView()
 
 #undef LOG_CATEGORY
 }
+
+#undef FILE_CATEGORY

@@ -50,3 +50,5 @@ ID3D11ShaderResourceView* graphics::ShaderResource_DX11Impl::GetShaderResourceVi
 
 #undef LOG_CATEGORY
 }
+
+#undef FILE_CATEGORY

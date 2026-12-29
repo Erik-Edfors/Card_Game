@@ -80,3 +80,5 @@ namespace graphics
 #undef LOG_CATEGORY
 	}
 }
+
+#undef FILE_CATEGORY
